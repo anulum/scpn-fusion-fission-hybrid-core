@@ -12,6 +12,18 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ## [Unreleased]
 
+### Changed
+
+- Reconcile source admission and strict typing/coverage across the existing
+  device package, tooling, root test support and documentation artwork;
+  reject unqualified new source through Make, commit hooks, CI and preflight.
+- Measure CLI subprocesses without excluding main guards and exercise existing
+  tooling CLIs in their dedicated tests. Preserve the stronger Ruff profile,
+  package/kernel metadata and optional CAD boundary.
+- Add an artwork output-directory option while retaining the original scenes
+  and default asset location; pin generation dependencies as development tools.
+
+
 ### Added
 
 - Diagnostic-plan depth: per-channel signal inventories, frame

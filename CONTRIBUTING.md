@@ -44,13 +44,25 @@ Contributions are coordinated directly with the owner
 ## Workflow
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-make lint typecheck test validate   # or: make preflight
+make venv       # isolated uv environment; development tools and owning package
+make scope      # actual maintained source and native gate enrolment
+make lint
+make typecheck  # complete configured package/tool/test/root/artwork scope
+.venv/bin/pytest -q tests/test_configuration.py  # choose the changed module
 ```
 
-All gates in `VALIDATION.md` must pass before a commit is proposed. Commits
-are atomic, descriptive, and staged by explicit pathspec. History is never
-rewritten.
+The CAD extra remains optional. Install it explicitly with
+`uv pip install --link-mode hardlink --python .venv/bin/python -e ".[cad]"`
+when qualifying CAD. Artwork dependencies are development tools, not runtime
+requirements. Every new production module needs an exact dedicated test owner
+and complete strict/lint/coverage enrolment in the same change.
+
+Before a commit, run the relevant focused gates, inspect the staged patch and
+run the normal hooks. Full `make test validate preflight` qualification is
+reserved for hosted CI or an authorised push/resource milestone; a local
+scoped result is never a full-suite result. The complete gate contract is
+in `VALIDATION.md`. Commits are atomic, descriptive and staged by explicit
+pathspec. History is never rewritten.
 
 ## Security-relevant changes
 

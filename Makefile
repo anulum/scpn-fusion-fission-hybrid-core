@@ -9,21 +9,25 @@
 VENV := .venv/bin
 PYTHON := $(VENV)/python
 
-.PHONY: venv lint typecheck test validate docs preflight
+.PHONY: venv scope lint typecheck test validate docs preflight
 
 venv:
-	python3 -m venv .venv
-	$(VENV)/pip install --require-virtualenv -r requirements-dev.txt
+	uv venv --python python3.12 .venv
+	uv pip install --link-mode hardlink --python $(PYTHON) -r requirements-dev.txt
+	uv pip install --link-mode hardlink --python $(PYTHON) -e .
 
-lint:
+scope:
+	$(PYTHON) tools/validate_source_scope.py
+
+lint: scope
 	$(VENV)/ruff check .
 	$(VENV)/ruff format --check .
 
-typecheck:
-	$(VENV)/mypy --strict tools tests
+typecheck: scope
+	$(VENV)/mypy --strict
 
-test:
-	$(VENV)/pytest -q --cov=tools --cov-branch --cov-fail-under=100
+test: scope
+	$(VENV)/pytest -q --cov --cov-branch --cov-fail-under=100
 
 validate:
 	$(PYTHON) tools/validate_reactor_domain.py reactor-domain.json

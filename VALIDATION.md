@@ -17,10 +17,11 @@ followed by the evidence record of each implemented capability.
 
 | Gate | Command | Scope |
 |---|---|---|
-| Lint | `ruff check .` | all Python under `src/`, `tools/`, and `tests/` |
+| Source admission | `python3 tools/validate_source_scope.py` | actual Git candidates, maintained roots, exact production/test ownership, strict native profiles |
+| Lint | `ruff check .` | all maintained Python, including `conftest.py` and `docs/assets/` |
 | Format | `ruff format --check .` | same scope |
-| Typing | `mypy --strict src tools tests` | zero errors, strict mode |
-| Tests + coverage | `pytest -q --cov=src --cov=tools --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of `src/` and `tools/` |
+| Typing | `mypy --strict` | zero errors; configured src/tools/tests/root/artwork scope |
+| Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included |
 | Domain manifest | `python3 tools/validate_reactor_domain.py reactor-domain.json` | schema, registry version/digest, exact configuration set, capability inventory shape and ceiling rule, safety boundary |
 | Studio descriptor | `python3 tools/derive_studio_descriptor.py --check` | committed descriptor byte-identical to a fresh derivation |
 | Capability inventory | `python3 tools/generate_capability_inventory.py --check` | committed inventory byte-identical to a fresh generation |
@@ -55,18 +56,58 @@ verifies locally and in hosted CI.
 | `sbom.yml` | reproducible dependency inventory, no release |
 | `scorecard.yml` | read-only supply-chain analysis |
 
-## Shared ecosystem gate
+## Maintained source admission
 
-From the monorepo root:
+`make scope`, the normal source-admission pre-commit hook, both reusable CI
+categories and the preflight plan run `tools/validate_source_scope.py`.
+The CLI also accepts `--root PATH` for an actual candidate Git working tree.
+Make runs admission before lint, typing or tests. A failing gate stays a
+failure; missing Git, tools or files never imply successful validation.
+
+`[tool.source_scope]` in `pyproject.toml` binds the actual `src/`,
+`tools/` and `docs/assets/` production roots, singleton `conftest.py`,
+test roots and each production module's dedicated tests. Existing flat test
+names and multiple dedicated observability tests are retained. Test ownership
+binds responsibility; execution, assertions and coverage are checked separately.
+
+The same configuration supplies MyPy's strict file cohort, pytest selection
+and complete production coverage. Statement, branch and CLI subprocess
+measurement has no main-guard exclusion. The existing stronger Ruff rule
+groups, reasoned exceptions and complexity ceilings are bound by a canonical
+configuration digest in `tools/source_profile.py`. Changing that profile
+requires reviewing and qualifying its owning implementation together; a
+tooling-only profile cannot replace it. Ruff ignores no maintained Python
+through Gitignore.
+
+Actual tracked candidates and untracked source are inventoried independently
+of repository/global Gitignore. Explicit untracked local environment, cache,
+build, packaging and private-document exclusions never exempt a tracked copy.
+The local `.envrc` bootstrap is excluded only while untracked; committing
+it requires an admitted native script profile. Source aliases, invalid module
+names, invalid syntax, nested repositories, new formats or language manifests
+and source without its complete test ownership are refused. Existing PNG images
+and the empty PEP 561 marker are legitimate assets, not code exclusions.
+
+The original artwork generator uses development-only pinned NumPy and
+Matplotlib. Its real headless CLI preserves the three original scenes:
 
 ```bash
-python3 agentic-shared/scripts/repository_tier0_scaffold_audit.py \
-  03_CODE/SCPN-FUSION-FISSION-HYBRID-CORE --json
+.venv/bin/python docs/assets/generate_header.py --output-dir build/header-preview
 ```
 
-proves the Tier-0 local-scaffold machine profile (required and forbidden
-paths, Git/remote boundary, workflow pins and permissions, badge non-claims,
-JSON integrity, defensive ignore rules).
+Omitting `--output-dir` retains generation into `docs/assets/`. The
+dedicated test renders and decodes all three distinct 1280x640 PNG images and checks
+default/explicit-output equivalence without overwriting canonical assets.
+
+## Execution and evidence boundaries
+
+Use focused, serial tests for a local change; full suite and preflight
+commands above are exhaustive qualification entry points, not an instruction
+to run them on a shared workstation after each edit. Hosted checks must be
+observed at the exact pushed revision before claiming hosted acceptance.
+Local scoped qualification does not establish aggregate coverage,
+independent scientific acceptance, installed-consumer or optional-CAD
+qualification, or permission to publish.
 
 ## Device configuration model
 

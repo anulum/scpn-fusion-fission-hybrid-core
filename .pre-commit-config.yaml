@@ -36,6 +36,13 @@ repos:
       - id: typos
   - repo: local
     hooks:
+      - id: source-scope
+        name: owning package source admission
+        entry: .venv/bin/python tools/validate_source_scope.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
       - id: commit-trailers
         name: seat/authorship commit-message guard
         entry: .venv/bin/python tools/check_commit_trailers.py
@@ -65,7 +72,7 @@ repos:
         types: [python]
       - id: mypy-strict
         name: mypy strict
-        entry: .venv/bin/mypy --strict src tools tests
+        entry: .venv/bin/mypy --strict
         language: system
         pass_filenames: false
         types: [python]

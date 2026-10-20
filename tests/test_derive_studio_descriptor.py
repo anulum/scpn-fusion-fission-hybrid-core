@@ -146,3 +146,33 @@ def test_mode_flag_is_required() -> None:
     """Exactly one of ``--check`` or ``--write`` must be given."""
     with pytest.raises(SystemExit):
         main(["--manifest", str(MANIFEST)])
+
+
+def test_actual_command_line_accepts_current_and_refuses_invalid_input(
+    tmp_path: Path,
+) -> None:
+    """Measure the real CLI guard without a coverage exclusion or a mocked tool."""
+    import sys
+
+    from preflight import run_command_gate
+
+    root = Path(__file__).resolve().parents[1]
+    valid = run_command_gate(
+        "owning-cli",
+        [sys.executable, "tools/derive_studio_descriptor.py", "--check"],
+        root,
+    )
+    assert valid.passed, valid.detail
+    invalid = run_command_gate(
+        "owning-cli",
+        [
+            sys.executable,
+            "tools/derive_studio_descriptor.py",
+            "--check",
+            "--manifest",
+            str(tmp_path / "absent.json"),
+        ],
+        root,
+    )
+    assert not invalid.passed
+    assert "FAIL" in invalid.detail

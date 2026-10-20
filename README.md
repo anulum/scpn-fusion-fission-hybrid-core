@@ -112,15 +112,19 @@ CONTROL adapter contract is in
 ## Validation
 
 Every gate currently active in this repository is listed in
-[`VALIDATION.md`](VALIDATION.md). The local sequence is:
+[`VALIDATION.md`](VALIDATION.md). The complete qualification entry points are:
 
 ```bash
+make scope       # actual maintained source and native gate enrolment
 make lint        # ruff check + ruff format --check
-make typecheck   # mypy --strict tools tests
-make test        # pytest with 100 % statement and branch coverage on tools/
+make typecheck   # strict configured package/tool/test/root/artwork scope
+make test        # complete configured production and CLI branch coverage
 make validate    # domain manifest, descriptor, and inventory checks
 make preflight   # the full fail-closed gate sequence
 ```
+
+Use focused, serial tests of changed modules locally. The exhaustive test and
+preflight entry points are for hosted CI or an authorised push/resource milestone.
 
 ## Security
 

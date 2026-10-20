@@ -16,7 +16,7 @@ fertile classes. The text panel of every image carries the
 repository's nuclear non-claim: nothing here is a nuclear-safety,
 criticality-safety, or licensing statement.
 
-Outputs (written next to this script):
+Outputs (next to this script unless --output-dir selects another directory):
 
 - ``repo_header.png`` — the fusion source inside its subcritical
   blanket (used by ``README.md``).
@@ -26,13 +26,14 @@ Outputs (written next to this script):
   class as a declared chain.
 
 Generation-time tooling only: requires ``numpy`` and ``matplotlib``,
-which are deliberately not part of the pinned development lock. Run as
+which are pinned in the development lock and absent from runtime dependencies. Run as
 ``python3 docs/assets/generate_header.py`` from the repository root.
 The output is deterministic (fixed geometry, no random input).
 """
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -202,9 +203,9 @@ def _art_axes(fig: Any) -> Any:
     return ax
 
 
-def _save(fig: Any, plt: Any, name: str) -> None:
+def _save(fig: Any, plt: Any, name: str, output_dir: Path) -> None:
     """Save ``fig`` to ``name`` inside the assets directory and close it."""
-    target = OUT_DIR / name
+    target = output_dir / name
     fig.savefig(target, dpi=DPI, facecolor=BG, bbox_inches="tight", pad_inches=0)
     plt.close(fig)
     print(f"generated {target}")
@@ -232,8 +233,14 @@ def _source_glow(
     )
 
 
-def generate_source_and_blanket() -> None:
-    """Generate ``repo_header.png``: the driven subcritical blanket."""
+def generate_source_and_blanket(output_dir: Path = OUT_DIR) -> None:
+    """Generate repo_header.png: the driven subcritical blanket.
+
+    Parameters
+    ----------
+    output_dir
+        Existing output directory; defaults to the repository assets directory.
+    """
     plt = _pyplot()
     fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
     ax = _art_axes(fig)
@@ -332,11 +339,17 @@ def generate_source_and_blanket() -> None:
         ha="center",
     )
     _text_panel(fig, "A Source, A Blanket, No Chain")
-    _save(fig, plt, "repo_header.png")
+    _save(fig, plt, "repo_header.png", output_dir)
 
 
-def generate_keff_interval() -> None:
-    """Generate ``repo_header_keff_interval.png``: the open interval."""
+def generate_keff_interval(output_dir: Path = OUT_DIR) -> None:
+    """Generate repo_header_keff_interval.png: the open interval.
+
+    Parameters
+    ----------
+    output_dir
+        Existing output directory; defaults to the repository assets directory.
+    """
     plt = _pyplot()
     fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
     ax = _art_axes(fig)
@@ -469,11 +482,17 @@ def generate_keff_interval() -> None:
         ha="center",
     )
     _text_panel(fig, "Strictly Subcritical, Enforced")
-    _save(fig, plt, "repo_header_keff_interval.png")
+    _save(fig, plt, "repo_header_keff_interval.png", output_dir)
 
 
-def generate_neutron_economy() -> None:
-    """Generate ``repo_header_neutron_economy.png``: the chain."""
+def generate_neutron_economy(output_dir: Path = OUT_DIR) -> None:
+    """Generate repo_header_neutron_economy.png: the chain.
+
+    Parameters
+    ----------
+    output_dir
+        Existing output directory; defaults to the repository assets directory.
+    """
     plt = _pyplot()
     fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
     ax = _art_axes(fig)
@@ -648,10 +667,31 @@ def generate_neutron_economy() -> None:
         alpha=0.9,
     )
     _text_panel(fig, "A Declared Neutron Economy")
-    _save(fig, plt, "repo_header_neutron_economy.png")
+    _save(fig, plt, "repo_header_neutron_economy.png", output_dir)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Render all three original images through the command-line interface.
+
+    Parameters
+    ----------
+    argv
+        Optional arguments; --output-dir defaults to the repository assets.
+
+    Returns
+    -------
+    int
+        Zero after all three images have been written.
+    """
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=OUT_DIR)
+    args = parser.parse_args(argv)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    generate_source_and_blanket(args.output_dir)
+    generate_keff_interval(args.output_dir)
+    generate_neutron_economy(args.output_dir)
+    return 0
 
 
 if __name__ == "__main__":
-    generate_source_and_blanket()
-    generate_keff_interval()
-    generate_neutron_economy()
+    raise SystemExit(main())

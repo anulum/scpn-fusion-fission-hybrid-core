@@ -38,6 +38,8 @@ where = ["src"]
 scpn_fusion_fission_hybrid_core = ["py.typed"]
 
 [tool.ruff]
+respect-gitignore = false
+exclude = [".git", ".venv", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "build", "dist", "htmlcov", "docs/internal"]
 target-version = "py312"
 line-length = 88
 
@@ -147,6 +149,14 @@ max-statements = 54
 # preflight executes fixed argument vectors of repository gates without a
 # shell and without untrusted input (scope of S603/S607)
 "tools/preflight.py" = ["S603", "S607"]
+# Source inventory invokes fixed /usr/bin/git argument vectors without a shell.
+"tools/source_inventory.py" = ["S603"]
+# Integration tests execute fixed native-tool vectors in their own candidates.
+"tests/test_source_profile.py" = ["S603"]
+"tests/test_source_inventory.py" = ["S603"]
+"tests/test_validate_source_scope.py" = ["S603"]
+"tests/test_generate_header.py" = ["S603"]
+"tests/test_conftest.py" = ["S603"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
@@ -160,12 +170,16 @@ known-first-party = [
     "derive_studio_descriptor",
     "generate_capability_inventory",
     "preflight",
+    "source_profile",
+    "source_inventory",
+    "validate_source_scope",
     "observability_fixtures",
     "physics_fixtures",
     "geometry_fixtures",
 ]
 
 [tool.mypy]
+files = ["src", "tools", "tests", "conftest.py", "docs/assets"]
 strict = true
 python_version = "3.12"
 warn_unreachable = true
@@ -178,9 +192,42 @@ addopts = "-q"
 
 [tool.coverage.run]
 branch = true
-source = ["tools", "src"]
+source = ["src", "tools", "docs/assets", "conftest"]
+patch = ["subprocess"]
+data_file = "build/coverage/.coverage"
 
 [tool.coverage.report]
 fail_under = 100
 show_missing = true
-exclude_also = ['if __name__ == "__main__":']
+exclude_lines = []
+
+[tool.source_scope]
+production_roots = ["src", "tools", "docs/assets"]
+test_roots = ["tests"]
+
+[tool.source_scope.owners]
+"conftest.py" = ["tests/test_conftest.py"]
+"docs/assets/generate_header.py" = ["tests/test_generate_header.py"]
+"src/scpn_fusion_fission_hybrid_core/__init__.py" = ["tests/test_repository_contract.py"]
+"src/scpn_fusion_fission_hybrid_core/configuration.py" = ["tests/test_configuration.py"]
+"src/scpn_fusion_fission_hybrid_core/errors.py" = ["tests/test_configuration.py"]
+"src/scpn_fusion_fission_hybrid_core/geometry/__init__.py" = ["tests/test_repository_contract.py"]
+"src/scpn_fusion_fission_hybrid_core/geometry/cad.py" = ["tests/test_geometry_cad.py"]
+"src/scpn_fusion_fission_hybrid_core/geometry/device.py" = ["tests/test_geometry_device.py"]
+"src/scpn_fusion_fission_hybrid_core/geometry/model.py" = ["tests/test_geometry_model.py"]
+"src/scpn_fusion_fission_hybrid_core/observability.py" = ["tests/test_observability_bytes.py", "tests/test_observability_candidates.py", "tests/test_observability_channels.py", "tests/test_observability_clocks.py", "tests/test_observability_frames.py", "tests/test_observability_plan.py", "tests/test_observability_report.py", "tests/test_observability_signals.py", "tests/test_observability_transformations.py"]
+"src/scpn_fusion_fission_hybrid_core/parameters.py" = ["tests/test_parameters.py"]
+"src/scpn_fusion_fission_hybrid_core/physics/__init__.py" = ["tests/test_repository_contract.py"]
+"src/scpn_fusion_fission_hybrid_core/physics/figures_of_merit.py" = ["tests/test_physics_figures_of_merit.py"]
+"src/scpn_fusion_fission_hybrid_core/physics/level0.py" = ["tests/test_physics_level0.py"]
+"src/scpn_fusion_fission_hybrid_core/plan_envelope.py" = ["tests/test_plan_envelope.py"]
+"tools/audit_workflows.py" = ["tests/test_audit_workflows.py"]
+"tools/check_commit_trailers.py" = ["tests/test_check_commit_trailers.py"]
+"tools/derive_studio_descriptor.py" = ["tests/test_derive_studio_descriptor.py"]
+"tools/generate_capability_inventory.py" = ["tests/test_generate_capability_inventory.py"]
+"tools/manifest_io.py" = ["tests/test_manifest_io.py"]
+"tools/preflight.py" = ["tests/test_preflight.py"]
+"tools/source_inventory.py" = ["tests/test_source_inventory.py"]
+"tools/source_profile.py" = ["tests/test_source_profile.py"]
+"tools/validate_reactor_domain.py" = ["tests/test_validate_reactor_domain.py"]
+"tools/validate_source_scope.py" = ["tests/test_validate_source_scope.py"]

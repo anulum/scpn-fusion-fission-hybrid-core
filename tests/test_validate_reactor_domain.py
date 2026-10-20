@@ -668,3 +668,31 @@ def test_rf_kl_map_topology_defects_fail_closed(tmp_path: Path) -> None:
         map_path.write_text(json.dumps(machine_map), encoding="utf-8")
         findings = validate_manifest(MANIFEST, map_path)
         assert any(fragment in finding for finding in findings), findings
+
+
+def test_actual_command_line_accepts_current_and_refuses_invalid_input(
+    tmp_path: Path,
+) -> None:
+    """Measure the real CLI guard without a coverage exclusion or a mocked tool."""
+    import sys
+
+    from preflight import run_command_gate
+
+    root = Path(__file__).resolve().parents[1]
+    valid = run_command_gate(
+        "owning-cli",
+        [sys.executable, "tools/validate_reactor_domain.py", "reactor-domain.json"],
+        root,
+    )
+    assert valid.passed, valid.detail
+    invalid = run_command_gate(
+        "owning-cli",
+        [
+            sys.executable,
+            "tools/validate_reactor_domain.py",
+            str(tmp_path / "absent.json"),
+        ],
+        root,
+    )
+    assert not invalid.passed
+    assert "FAIL" in invalid.detail

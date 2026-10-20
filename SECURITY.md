@@ -17,10 +17,12 @@ SCPN Fusion Fission Hybrid Core — SECURITY
 | Local `main` at current tip | yes — the only supported state |
 | Any released version | none exists |
 
-The repository is `architecture_only`: its executable surface is limited to
-the validation tooling under `tools/` (manifest validator, descriptor
-derivation, inventory generation, preflight orchestration). There is no
-network service, no daemon, no solver, no controller, and no hardware path.
+The maintained Python surface includes device configuration, synthetic
+diagnostic declarations, analytic figures of merit, geometry/CAD adapters,
+documentation artwork generation and repository validation tooling. The
+capability inventory and domain manifest declare evidence maturity; source
+presence or a passing repository gate does not advance it. There is no
+network service, controller or hardware actuation path.
 
 ## Reporting a vulnerability
 
@@ -31,13 +33,13 @@ any public statement. Good-faith research within this scope is welcome.
 
 ## Response scope
 
-In scope: the validation tooling, workflow definitions, licensing and
+In scope: the maintained Python/package/tooling surface, workflow definitions, licensing and
 provenance metadata, and any way the repository could misrepresent its
 evidence maturity or safety boundaries (for example, a path that lets the
 capability inventory or Studio descriptor claim more than the manifest).
 
-Out of scope: reactor physics claims (none exist), hardware and actuation
-paths (none exist and none are permitted here), the machine-protection
+Out of scope: operating facilities, physical safety or licensing assessments,
+hardware and actuation paths (none are permitted here), the machine-protection
 domain (independent by design), and third-party infrastructure.
 
 ## Non-claims

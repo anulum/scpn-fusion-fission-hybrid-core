@@ -319,3 +319,23 @@ def test_unparsed_coordinator_skips_contract_check(tmp_path: Path) -> None:
     errors = audit(root)
     assert any("YAML parse failure" in error for error in errors)
     assert not any("aggregate gate job missing" in error for error in errors)
+
+
+def test_actual_command_line_accepts_current_and_refuses_invalid_input(
+    tmp_path: Path,
+) -> None:
+    """Measure the real CLI guard without a coverage exclusion or a mocked tool."""
+    import sys
+
+    from preflight import run_command_gate
+
+    root = Path(__file__).resolve().parents[1]
+    valid = run_command_gate(
+        "owning-cli", [sys.executable, "tools/audit_workflows.py"], root
+    )
+    assert valid.passed, valid.detail
+    invalid = run_command_gate(
+        "owning-cli", [sys.executable, "tools/audit_workflows.py", str(tmp_path)], root
+    )
+    assert not invalid.passed
+    assert "FAIL" in invalid.detail

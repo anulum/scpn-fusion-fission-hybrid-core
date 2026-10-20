@@ -114,6 +114,7 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
     """The plan names every gate from VALIDATION.md exactly once."""
     names = [name for name, _ in build_gate_plan(tmp_path)]
     assert names == [
+        "source-scope",
         "ruff-check",
         "ruff-format",
         "mypy",
@@ -149,11 +150,9 @@ def test_monorepo_map_path_finds_the_map_in_an_ancestor(tmp_path: Path) -> None:
     assert monorepo_map_path(repository) == map_file
 
 
-def test_monorepo_map_path_is_none_in_a_standalone_checkout(tmp_path: Path) -> None:
-    """A checkout with no ancestor map reports absence rather than guessing."""
-    repository = tmp_path / "standalone" / "REPO"
-    repository.mkdir(parents=True)
-    assert monorepo_map_path(repository) is None
+def test_monorepo_map_path_is_none_without_ancestor_context(tmp_path: Path) -> None:
+    """A filesystem root has no ancestor context to invent as a monorepo."""
+    assert monorepo_map_path(Path(tmp_path.anchor)) is None
 
 
 def test_gate_plan_carries_map_flag_when_an_ancestor_map_exists(
@@ -172,11 +171,9 @@ def test_gate_plan_carries_map_flag_when_an_ancestor_map_exists(
     assert str(map_file) in command
 
 
-def test_gate_plan_omits_map_flag_in_a_standalone_checkout(tmp_path: Path) -> None:
-    """Without a reachable map the validator gate carries no ``--map``."""
-    repository = tmp_path / "standalone" / "REPO"
-    repository.mkdir(parents=True)
-    command = dict(build_gate_plan(repository))["reactor-domain"]
+def test_gate_plan_omits_map_flag_without_ancestor_context(tmp_path: Path) -> None:
+    """A root without ancestor context produces no fabricated map argument."""
+    command = dict(build_gate_plan(Path(tmp_path.anchor)))["reactor-domain"]
     assert command is not None
     assert "--map" not in command
 
@@ -218,3 +215,27 @@ def test_main_runs_selected_gate(capsys: pytest.CaptureFixture[str]) -> None:
     """The command-line interface wires ``--root`` and ``--only``."""
     assert main(["--root", str(REPO), "--only", "docs"]) == 0
     assert "preflight: PASS gates=1" in capsys.readouterr().out
+
+
+def test_actual_preflight_cli_selects_the_source_admission_gate() -> None:
+    """Run the real orchestration CLI while executing only its admission gate."""
+    result = run_command_gate(
+        "source-cli",
+        [sys.executable, "tools/preflight.py", "--only", "source-scope"],
+        REPO,
+    )
+    assert result.passed, result.detail
+
+
+def test_private_operational_markdown_is_not_public_documentation(
+    tmp_path: Path,
+) -> None:
+    """Internal ignored records cannot enter the public documentation gate."""
+    (tmp_path / "docs/internal").mkdir(parents=True)
+    (tmp_path / "docs/internal/private.md").write_text(
+        "[internal custody](absent-private-evidence.md)", encoding="utf-8"
+    )
+    public = tmp_path / "docs/public.md"
+    public.write_text("Public documentation.", encoding="utf-8")
+    assert list(iter_markdown_files(tmp_path)) == [public]
+    assert check_docs(tmp_path) == []

@@ -8,7 +8,7 @@
 
 """Run every local gate of this repository and fail closed on any defect.
 
-The gate plan mirrors ``VALIDATION.md``: lint, formatting, strict typing,
+The gate plan mirrors ``VALIDATION.md``: source admission, lint, formatting, typing,
 tests with complete statement and branch coverage, the reactor-domain
 validator (with the portfolio map cross-check when the canonical map is
 present), descriptor and inventory drift checks, REUSE licensing lint,
@@ -96,7 +96,7 @@ def run_command_gate(name: str, command: list[str], root: Path) -> GateResult:
 
 
 def iter_markdown_files(root: Path) -> Iterable[Path]:
-    """Yield every repository Markdown file outside skipped directories.
+    """Yield public repository Markdown outside private and dependency trees.
 
     Parameters
     ----------
@@ -109,7 +109,11 @@ def iter_markdown_files(root: Path) -> Iterable[Path]:
         Markdown files in sorted order.
     """
     for path in sorted(root.rglob("*.md")):
-        if SKIPPED_DIRECTORIES.isdisjoint(path.relative_to(root).parts[:-1]):
+        parts = path.relative_to(root).parts
+        if SKIPPED_DIRECTORIES.isdisjoint(parts[:-1]) and parts[:2] != (
+            "docs",
+            "internal",
+        ):
             yield path
 
 
@@ -204,16 +208,16 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
     if map_path is not None:
         validate += ["--map", str(map_path)]
     return [
+        ("source-scope", [python, "tools/validate_source_scope.py"]),
         ("ruff-check", [str(bin_dir / "ruff"), "check", "."]),
         ("ruff-format", [str(bin_dir / "ruff"), "format", "--check", "."]),
-        ("mypy", [str(bin_dir / "mypy"), "--strict", "src", "tools", "tests"]),
+        ("mypy", [str(bin_dir / "mypy"), "--strict"]),
         (
             "tests",
             [
                 str(bin_dir / "pytest"),
                 "-q",
-                "--cov=src",
-                "--cov=tools",
+                "--cov",
                 "--cov-branch",
                 "--cov-fail-under=100",
             ],

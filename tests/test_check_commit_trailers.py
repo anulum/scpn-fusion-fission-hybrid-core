@@ -95,3 +95,26 @@ def test_main_rejects_invalid_file(
     err = capsys.readouterr().err
     assert "Commit message rejected" in err
     assert "Seat: <seat-id>" in err
+
+
+def test_actual_hook_command_line_preserves_authorship_refusals(tmp_path: Path) -> None:
+    """Run the real hook process with valid and rejected message files."""
+    import sys
+
+    from preflight import run_command_gate
+
+    root = Path(__file__).resolve().parents[1]
+    message = tmp_path / "message.txt"
+    message.write_text(
+        "test(scope): exercise hook entry point\n\n"
+        "Seat: rs01\n"
+        "Authored by Anulum Fortis & Arcane Sapience (protoscience@anulum.li)\n",
+        encoding="utf-8",
+    )
+    command = [sys.executable, "tools/check_commit_trailers.py", str(message)]
+    valid = run_command_gate("trailer-cli", command, root)
+    assert valid.passed, valid.detail
+    message.write_text("test(scope): missing authorship\n", encoding="utf-8")
+    invalid = run_command_gate("trailer-cli", command, root)
+    assert not invalid.passed
+    assert "Commit message rejected" in invalid.detail

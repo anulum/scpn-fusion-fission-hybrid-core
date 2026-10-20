@@ -30,8 +30,9 @@ adopts it. This repository never redefines its own boundary unilaterally.
 
 ## Change process
 
-1. Changes land locally on `main` after the full gate sequence in
-   `VALIDATION.md` passes.
+1. Changes land locally on `main` after relevant scoped verification, staged
+   review and normal hooks. Exhaustive qualification runs in hosted CI or at
+   an authorised push/resource milestone, as described in `VALIDATION.md`.
 2. Evidence maturity advances only per the reactor family standard: each
    public capability declares exactly one state, and no state is advanced by
    repository age, code volume, or simulation output alone.
