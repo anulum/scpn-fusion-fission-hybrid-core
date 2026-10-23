@@ -14,6 +14,9 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Changed
 
+- Align both architecture views with the five declared capabilities,
+  implemented data flow, optional CAD and current source-gate scope;
+  distinguish analytic records from future driven-blanket computation.
 - Reconcile source admission and strict typing/coverage across the existing
   device package, tooling, root test support and documentation artwork;
   reject unqualified new source through Make, commit hooks, CI and preflight.

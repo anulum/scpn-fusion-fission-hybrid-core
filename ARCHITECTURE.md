@@ -12,12 +12,22 @@ SCPN Fusion Fission Hybrid Core — Architecture summary
 
 `SCPN-FUSION-FISSION-HYBRID-CORE` is the device-family owner for
 fusion–fission hybrid systems inside the SCPN Reactor Systems Research
-Group. The repository holds two implemented capabilities at
-`computational_prototype` — the device configuration model (ADR 0002)
-and the diagnostic and clock semantics model (ADR 0003), both in
-`src/scpn_fusion_fission_hybrid_core/` — alongside the coupling
-boundary, its ecosystem contracts, and the validation tooling that
-enforces both.
+Group. The owning manifest declares five implemented capabilities at
+`computational_prototype` in `src/scpn_fusion_fission_hybrid_core/`:
+
+- validated device configuration and canonical records (ADR 0002);
+- synthetic diagnostic, frame and clock declarations, with their plan
+  envelope (ADRs 0003 and 0004);
+- closed-form hybrid figures of merit over declared inputs (ADR 0005);
+- a tessellated radial-build model and its separate optional B-rep/STEP
+  model (ADR 0006).
+
+Each capability has its own evidence pointer in
+[`VALIDATION.md`](VALIDATION.md). The claim inventory remains empty.
+These declarations and historical evidence do not establish neutron
+transport, fuel depletion, a coupled-system solve or real-machine acceptance.
+The geometry uses the pinned shared kernel library; CAD requires its optional
+back-end. No FUSION solver seam or control adapter is active.
 
 The authoritative architecture record is
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). The ownership decision and
