@@ -255,7 +255,7 @@ dev = [
     "matplotlib==3.11.1",
 ]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.3", "poetry-core==2.5.0"]
-ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.13.4"]
+ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.13.13"]
 
 [tool.uv]
 required-version = "==0.13.4"
