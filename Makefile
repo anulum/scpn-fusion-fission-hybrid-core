@@ -6,36 +6,141 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Fission Hybrid Core — local gate entry points
 
-VENV := .venv/bin
-PYTHON := $(VENV)/python
+ENVIRONMENT ?= .venv/qualified
+BIN_DIR := $(ENVIRONMENT)/bin
+PYTHON ?= $(BIN_DIR)/python
+BOOTSTRAP_PYTHON ?= python3
+UV ?= $(if $(wildcard .venv/qualified/bin/uv),.venv/qualified/bin/uv,uv)
+PYTHON_VERSION := $(shell cat .python-version)
+UV_VERSION := 0.13.4
+CAD ?= 1
+UV_EXTRAS := $(if $(filter 1,$(CAD)),--all-extras,)
+GO ?= go
+GO_VERSION := 1.27.3
+ACTIONLINT ?= $(BIN_DIR)/actionlint
+ACTIONLINT_VERSION := 1.7.12
+SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct)
+export SOURCE_DATE_EPOCH
+GOCACHE ?= $(abspath $(ENVIRONMENT)/cache/go-build)
+GOMODCACHE ?= $(abspath $(ENVIRONMENT)/cache/go-mod)
+export GOCACHE GOMODCACHE
+UV_LINK_MODE := hardlink
+export UV_LINK_MODE
+SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := scope
 
-.PHONY: venv scope lint typecheck test validate docs preflight
+.PHONY: venv bootstrap toolchain locks scope lint typecheck test validate docs build installed-consumers sbom preflight workflow-tools workflows
 
-venv:
-	uv venv --python python3.12 .venv
-	uv pip install --link-mode hardlink --python $(PYTHON) -r requirements-dev.txt
-	uv pip install --link-mode hardlink --python $(PYTHON) -e .
+venv: bootstrap
+
+bootstrap:
+	@test "$$("$(UV)" --version | awk '{print $$2}')" = "$(UV_VERSION)"
+	@test "$(CAD)" = 0 || test "$(CAD)" = 1
+	"$(BOOTSTRAP_PYTHON)" tools/check_toolchain.py --prepare --environment "$(abspath $(ENVIRONMENT))"
+	@if test -f "$(PYTHON)"; then "$(PYTHON)" tools/check_toolchain.py --runtime --environment "$(abspath $(ENVIRONMENT))"; fi
+	UV_PROJECT_ENVIRONMENT="$(abspath $(ENVIRONMENT))" "$(UV)" sync --locked \
+	    --python "$(PYTHON_VERSION)" --all-groups $(UV_EXTRAS) --no-editable
+	"$(PYTHON)" tools/check_toolchain.py --check --environment "$(abspath $(ENVIRONMENT))"
+	"$(UV)" pip check --python "$(PYTHON)"
+	# The tests build real child environments offline from this cache. A locked sync caches the wheels but not
+	# the registry metadata an offline install resolves against, so resolve the two measurement tools once.
+	printf 'coverage==%s\nuv==%s\n' "$$("$(PYTHON)" -c 'import importlib.metadata as m; print(m.version("coverage"))')" "$(UV_VERSION)" \
+	    | "$(UV)" pip compile --no-config --quiet --no-header --no-deps \
+	    --python-version "$(PYTHON_VERSION)" - > /dev/null
+
+toolchain:
+	"$(PYTHON)" tools/check_toolchain.py --check --environment "$(abspath $(ENVIRONMENT))"
+
+locks:
+	"$(UV)" lock --check --python "$(PYTHON_VERSION)"
+	"$(UV)" export --locked --python "$(PYTHON_VERSION)" --all-groups --all-extras \
+	    --no-emit-project --format pylock.toml --output-file build/locks/pylock.toml
 
 scope:
-	$(PYTHON) tools/validate_source_scope.py
+	"$(PYTHON)" tools/validate_source_scope.py
 
 lint: scope
-	$(VENV)/ruff check .
-	$(VENV)/ruff format --check .
+	"$(PYTHON)" -m ruff check .
+	"$(PYTHON)" -m ruff format --check .
 
 typecheck: scope
-	$(VENV)/mypy --strict
+	"$(PYTHON)" -m mypy --strict
 
 test: scope
-	$(VENV)/pytest -q --cov --cov-branch --cov-fail-under=100
+	"$(PYTHON)" -m pytest -q --cov --cov-branch --cov-fail-under=100
 
 validate:
-	$(PYTHON) tools/validate_reactor_domain.py reactor-domain.json
-	$(PYTHON) tools/derive_studio_descriptor.py --check
-	$(PYTHON) tools/generate_capability_inventory.py --check
+	"$(PYTHON)" tools/validate_reactor_domain.py reactor-domain.json
+	"$(PYTHON)" tools/derive_studio_descriptor.py --check
+	"$(PYTHON)" tools/generate_capability_inventory.py --check
 
 docs:
-	$(PYTHON) tools/preflight.py --only docs
+	"$(PYTHON)" tools/preflight.py --only docs
+
+build: toolchain
+	"$(UV)" build --python "$(PYTHON_VERSION)" --sdist --wheel --out-dir build/distributions
+
+installed-consumers: build
+	@mkdir -p build/installed-consumers
+	@task_version="$$("$(PYTHON)" -c 'from scpn_fusion_fission_hybrid_core import __version__; print(__version__)')"; \
+	    task_wheel="$(abspath build/distributions)/scpn_fusion_fission_hybrid_core-$$task_version-py3-none-any.whl"; \
+	    task_hash="$$("$(PYTHON)" -c 'import hashlib,sys; from pathlib import Path; print(hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest())' "$$task_wheel")"; \
+	    task_uri="$$("$(PYTHON)" -c 'import sys; from pathlib import Path; print(Path(sys.argv[1]).as_uri())' "$$task_wheel")"; \
+	    task_external="$$(mktemp -d "$${TMPDIR:-/tmp}/scpn-installed-consumer.XXXXXXXX")"; \
+	    for task_profile in base cad; do \
+	        task_environment="$(abspath .venv)/consumer-$$task_profile"; \
+	        "$(BOOTSTRAP_PYTHON)" tools/check_toolchain.py --prepare --environment "$$task_environment"; \
+	        if test -f "$$task_environment/bin/python"; then \
+	            "$$task_environment/bin/python" tools/check_toolchain.py --runtime --environment "$$task_environment"; \
+	        fi; \
+	        task_extras=(); \
+	        if [[ "$$task_profile" = cad ]]; then task_extras=(--extra cad); fi; \
+	        UV_PROJECT_ENVIRONMENT="$$task_environment" "$(UV)" sync --locked \
+	            --python "$(PYTHON_VERSION)" --no-default-groups --no-editable "$${task_extras[@]}"; \
+	        "$(PYTHON)" -m pip --python "$$task_environment/bin/python" install \
+	            --no-index --no-deps --force-reinstall --require-hashes \
+	            "scpn-fusion-fission-hybrid-core @ $$task_uri#sha256=$$task_hash"; \
+	        "$(UV)" pip check --python "$$task_environment/bin/python"; \
+	        (cd "$$task_external" && \
+	            env -u PYTHONPATH -u PYTHONHOME OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+	                MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1 VTK_SMP_MAX_THREADS=1 \
+	                "$$task_environment/bin/python" -I "$(abspath tools/verify_installed_package.py)" \
+	                --source-root "$(CURDIR)" --environment "$$task_environment" \
+	                --wheel-sha256 "$$task_hash" --profile "$$task_profile" \
+	                --output "$(abspath build/installed-consumers)/$$task_profile.json"); \
+	    done
+
+sbom: toolchain
+	"$(PYTHON)" tools/generate_sbom.py
+
+workflow-tools: toolchain
+	@task_go_version="$$(GOTOOLCHAIN=local "$(GO)" version)"; \
+	if [[ "$$task_go_version" != "go version go$(GO_VERSION) linux/amd64" ]]; then \
+	    printf 'Native workflow compiler must be go%s for linux/amd64\n' "$(GO_VERSION)" >&2; exit 1; \
+	fi
+	CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=https://proxy.golang.org \
+	    GOSUMDB=sum.golang.org GOBIN="$(abspath $(BIN_DIR))" \
+	    "$(GO)" install -trimpath -ldflags="-s -w" \
+	    github.com/rhysd/actionlint/cmd/actionlint@v$(ACTIONLINT_VERSION)
+
+workflows:
+	@test -d .github && test ! -L .github && \
+	    test -d .github/workflows && test ! -L .github/workflows
+	@task_identity="$$("$(ACTIONLINT)" -version)"; \
+	IFS=$$'\n' read -r task_release <<< "$$task_identity"; \
+	test "$${task_release#v}" = "$(ACTIONLINT_VERSION)"; \
+	test "$${task_identity##*$$'\n'}" = "built with go$(GO_VERSION) compiler for linux/amd64"
+	@shopt -s nullglob; \
+	    task_workflows=(.github/workflows/*.yml .github/workflows/*.yaml); \
+	    test "$${#task_workflows[@]}" -gt 0; \
+	    for task_workflow in "$${task_workflows[@]}"; do \
+	        if [[ ! -f "$$task_workflow" || -L "$$task_workflow" ]]; then \
+	            printf 'Workflow input must be an owned regular file\n' >&2; exit 1; \
+	        fi; \
+	    done; \
+	    "$(ACTIONLINT)" "$${task_workflows[@]}"
+	"$(PYTHON)" tools/audit_workflows.py
 
 preflight:
-	$(PYTHON) tools/preflight.py
+	"$(PYTHON)" tools/preflight.py

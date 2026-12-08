@@ -38,59 +38,59 @@ repos:
     hooks:
       - id: source-scope
         name: owning package source admission
-        entry: .venv/bin/python tools/validate_source_scope.py
+        entry: .venv/qualified/bin/python tools/validate_source_scope.py
         language: system
         pass_filenames: false
         always_run: true
         stages: [pre-commit]
       - id: commit-trailers
         name: seat/authorship commit-message guard
-        entry: .venv/bin/python tools/check_commit_trailers.py
+        entry: .venv/qualified/bin/python tools/check_commit_trailers.py
         language: system
         stages: [commit-msg]
       - id: workflow-modularity
         name: workflow modularity guard
-        entry: .venv/bin/python tools/audit_workflows.py
+        entry: .venv/qualified/bin/python tools/audit_workflows.py
         language: system
         pass_filenames: false
-        files: ^\.github/(workflows/.*\.yml|workflow-inventory\.json)$
+        files: ^\.github/(workflows/.*\.ya?ml|workflow-inventory\.json)$
       - id: preflight-pre-push
         name: full preflight gate before push
-        entry: .venv/bin/python tools/preflight.py
+        entry: .venv/qualified/bin/python tools/preflight.py
         language: system
         pass_filenames: false
         stages: [pre-push]
       - id: ruff-check
         name: ruff check
-        entry: .venv/bin/ruff check --force-exclude
+        entry: .venv/qualified/bin/ruff check --force-exclude
         language: system
         types: [python]
       - id: ruff-format
         name: ruff format check
-        entry: .venv/bin/ruff format --check --force-exclude
+        entry: .venv/qualified/bin/ruff format --check --force-exclude
         language: system
         types: [python]
       - id: mypy-strict
         name: mypy strict
-        entry: .venv/bin/mypy --strict
+        entry: .venv/qualified/bin/mypy --strict
         language: system
         pass_filenames: false
         types: [python]
       - id: reactor-domain-validate
         name: reactor domain manifest validation
-        entry: .venv/bin/python tools/validate_reactor_domain.py reactor-domain.json
+        entry: .venv/qualified/bin/python tools/validate_reactor_domain.py reactor-domain.json
         language: system
         pass_filenames: false
         files: ^(reactor-domain\.json|tools/validate_reactor_domain\.py)$
       - id: studio-descriptor-drift
         name: studio descriptor drift check
-        entry: .venv/bin/python tools/derive_studio_descriptor.py --check
+        entry: .venv/qualified/bin/python tools/derive_studio_descriptor.py --check
         language: system
         pass_filenames: false
         files: ^(reactor-domain\.json|studio/portfolio-descriptor\.json|tools/derive_studio_descriptor\.py)$
       - id: capability-inventory-drift
         name: capability inventory drift check
-        entry: .venv/bin/python tools/generate_capability_inventory.py --check
+        entry: .venv/qualified/bin/python tools/generate_capability_inventory.py --check
         language: system
         pass_filenames: false
         files: ^(reactor-domain\.json|capability-inventory\.json|tools/generate_capability_inventory\.py)$

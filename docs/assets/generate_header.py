@@ -6,24 +6,24 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Fusion Fission Hybrid Core — repository header artwork generator
 
-"""Generate the three README header images (1280x640) for this repository.
+"""Generate the two alternative header images (1280x640) for this repository.
 
-Every image is original generated artwork derived from this repository's
-own domain surface — the fusion source driving a subcritical blanket,
-the strictly subcritical multiplication-factor interval with its
-documented margin, and the declared neutron economy across the owned
-fertile classes. The text panel of every image carries the
+Both images are original generated artwork derived from this repository's
+own domain surface — the strictly subcritical multiplication-factor
+interval with its documented margin, and the declared neutron economy
+across the owned fertile classes. The text panel of every image carries the
 repository's nuclear non-claim: nothing here is a nuclear-safety,
 criticality-safety, or licensing statement.
 
 Outputs (next to this script unless --output-dir selects another directory):
 
-- ``repo_header.png`` — the fusion source inside its subcritical
-  blanket (used by ``README.md``).
 - ``repo_header_keff_interval.png`` — the strictly open k_eff interval
   with the documented criticality margin.
 - ``repo_header_neutron_economy.png`` — source, blanket and fertile
   class as a declared chain.
+
+The README header image ``repo_header.png`` is supplied artwork, described
+by ``repo_header.xmp``; this script does not write it.
 
 Generation-time tooling only: requires ``numpy`` and ``matplotlib``,
 which are pinned in the development lock and absent from runtime dependencies. Run as
@@ -203,10 +203,54 @@ def _art_axes(fig: Any) -> Any:
     return ax
 
 
+# House PNG metadata of every output: no tool name; ``Software: None`` drops
+# the entry the plotting library would add.
+HOUSE_METADATA: dict[str, tuple[str, str]] = {
+    "repo_header_keff_interval.png": (
+        "SCPN-FUSION-FISSION-HYBRID-CORE — alternative header image (keff interval)",
+        "The strictly open k_eff interval with the documented criticality margin.",
+    ),
+    "repo_header_neutron_economy.png": (
+        "SCPN-FUSION-FISSION-HYBRID-CORE — alternative header image (neutron economy)",
+        "Source, blanket and fertile class as a declared chain.",
+    ),
+}
+HOUSE_AUTHOR = "Miroslav Šotek, ANULUM"
+HOUSE_COPYRIGHT = (
+    "Concepts 1996-2026 Miroslav Šotek. All rights reserved.; Code 2020-2026 Miroslav "
+    "Šotek. All rights reserved. Licence AGPL-3.0-or-later; commercial licensing: "
+    "protoscience@anulum.li."
+)
+HOUSE_COMMENT = (
+    "SCPN Reactor Systems figure. Repository: "
+    "https://github.com/anulum/scpn-fusion-fission-hybrid-core"
+)
+
+
+def _house_metadata(name: str) -> dict[str, str | None]:
+    """Return the house PNG metadata of output ``name``, in the house order."""
+    title, description = HOUSE_METADATA[name]
+    return {
+        "Title": title,
+        "Author": HOUSE_AUTHOR,
+        "Description": description,
+        "Copyright": HOUSE_COPYRIGHT,
+        "Comment": HOUSE_COMMENT,
+        "Software": None,
+    }
+
+
 def _save(fig: Any, plt: Any, name: str, output_dir: Path) -> None:
     """Save ``fig`` to ``name`` inside the assets directory and close it."""
     target = output_dir / name
-    fig.savefig(target, dpi=DPI, facecolor=BG, bbox_inches="tight", pad_inches=0)
+    fig.savefig(
+        target,
+        dpi=DPI,
+        facecolor=BG,
+        bbox_inches="tight",
+        pad_inches=0,
+        metadata=_house_metadata(name),
+    )
     plt.close(fig)
     print(f"generated {target}")
 
@@ -231,115 +275,6 @@ def _source_glow(
         cmap=_glow_cmap(),
         alpha=0.92,
     )
-
-
-def generate_source_and_blanket(output_dir: Path = OUT_DIR) -> None:
-    """Generate repo_header.png: the driven subcritical blanket.
-
-    Parameters
-    ----------
-    output_dir
-        Existing output directory; defaults to the repository assets directory.
-    """
-    plt = _pyplot()
-    fig = plt.figure(figsize=(WIDTH_IN, HEIGHT_IN), dpi=DPI, facecolor=BG)
-    ax = _art_axes(fig)
-    ax.set_xlim(-2.9, 2.9)
-    ax.set_ylim(-1.45, 1.45)
-    ax.set_aspect("equal")
-    theta = np.linspace(0.0, 2.0 * np.pi, 300)
-
-    _source_glow(ax, 0.0, 0.0, 0.30, 0.95)
-    ax.plot(
-        0.28 * np.cos(theta),
-        0.28 * np.sin(theta),
-        color=CYAN,
-        lw=1.7,
-        alpha=0.95,
-    )
-    ax.text(
-        0.0,
-        -0.52,
-        "fusion neutron source",
-        color=CYAN,
-        fontsize=8,
-        fontfamily="monospace",
-        ha="center",
-        alpha=0.95,
-    )
-
-    for radius in (0.86, 1.14):
-        ax.plot(
-            radius * np.cos(theta),
-            radius * np.sin(theta),
-            color=STEEL,
-            lw=2.2,
-            alpha=0.95,
-        )
-    ax.text(
-        1.45,
-        0.92,
-        "subcritical blanket",
-        color="#8899aa",
-        fontsize=8.5,
-        fontfamily="monospace",
-        alpha=0.9,
-    )
-
-    for index in range(20):
-        angle = 2.0 * np.pi * index / 20
-        ax.annotate(
-            "",
-            xy=(0.84 * np.cos(angle), 0.84 * np.sin(angle)),
-            xytext=(0.36 * np.cos(angle), 0.36 * np.sin(angle)),
-            arrowprops={"arrowstyle": "->", "color": PROBE, "lw": 1.0, "alpha": 0.75},
-        )
-    for index in range(28):
-        angle = 2.0 * np.pi * index / 28 + 0.11
-        ax.plot(
-            [
-                np.cos(angle) - 0.05 * np.sin(angle),
-                np.cos(angle) + 0.05 * np.sin(angle),
-            ],
-            [
-                np.sin(angle) + 0.05 * np.cos(angle),
-                np.sin(angle) - 0.05 * np.cos(angle),
-            ],
-            color=MAGENTA,
-            lw=1.2,
-            alpha=0.8,
-        )
-
-    ax.text(
-        -2.62,
-        1.24,
-        r"driven multiplication  $M = 1/(1 - k_{eff})$",
-        color=MAGENTA,
-        fontsize=8.5,
-        fontfamily="monospace",
-        alpha=0.95,
-    )
-    ax.text(
-        -2.62,
-        0.98,
-        "the blanket never sustains itself",
-        color="#667799",
-        fontsize=7.5,
-        fontfamily="monospace",
-        alpha=0.9,
-    )
-
-    ax.text(
-        0.0,
-        -1.32,
-        "declared subcritical by construction · k_eff strictly inside (0, 1)",
-        color="#445566",
-        fontsize=7.5,
-        fontfamily="monospace",
-        ha="center",
-    )
-    _text_panel(fig, "A Source, A Blanket, No Chain")
-    _save(fig, plt, "repo_header.png", output_dir)
 
 
 def generate_keff_interval(output_dir: Path = OUT_DIR) -> None:
@@ -671,7 +606,7 @@ def generate_neutron_economy(output_dir: Path = OUT_DIR) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Render all three original images through the command-line interface.
+    """Render both alternative images through the command-line interface.
 
     Parameters
     ----------
@@ -681,13 +616,12 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        Zero after all three images have been written.
+        Zero after both images have been written.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=OUT_DIR)
     args = parser.parse_args(argv)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    generate_source_and_blanket(args.output_dir)
     generate_keff_interval(args.output_dir)
     generate_neutron_economy(args.output_dir)
     return 0

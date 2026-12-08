@@ -14,6 +14,23 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Changed
 
+- The README artwork `docs/assets/repo_header.png` carries the house
+  metadata set (title, author, description, copyright and licence, and a
+  comment naming the collection and the repository) instead of the tool and
+  provenance text it carried; the pixel data and every other chunk are
+  unchanged, and the XMP sidecar `docs/assets/repo_header.xmp`, now admitted
+  by the source inventory, records the new digest.
+- The generated header figures (`docs/assets/repo_header_*.png`) carry the
+  same house set instead of the plotting library's name;
+  `docs/assets/generate_header.py` writes that set and drops the name.
+- Add a guarded, pinned development environment and complete dependency locks;
+  align Make, hooks and CI, generate a portable installed-environment SBOM and
+  consume the exact built wheel in independent base and optional CAD profiles.
+- Check both workflow YAML suffixes in the local hook and reject SBOM Git
+  origins or commits that differ from the lock, even at the same version.
+- Bind the required CI gate to all seven category results using strict JSON
+  and the versioned workflow inventory; retain manual and scheduled category
+  entry points while centralizing push and pull-request execution.
 - Align both architecture views with the five declared capabilities,
   implemented data flow, optional CAD and current source-gate scope;
   distinguish analytic records from future driven-blanket computation.

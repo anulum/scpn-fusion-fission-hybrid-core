@@ -10,7 +10,7 @@ SCPN Fusion Fission Hybrid Core — README
 
 <div align="center">
   <img src="docs/assets/repo_header.png"
-       alt="SCPN Fusion Fission Hybrid Core — A Source, A Blanket, No Chain">
+       alt="Two concentric system regions mark the interface in a fusion–fission hybrid.">
 </div>
 
 # SCPN Fusion Fission Hybrid Core
@@ -111,6 +111,10 @@ CONTROL adapter contract is in
 
 ## Validation
 
+Bootstrap the pinned development profile as described in
+[development setup](docs/DEVELOPMENT.md). It uses `.venv/qualified` and preserves
+the original environment.
+
 Every gate currently active in this repository is listed in
 [`VALIDATION.md`](VALIDATION.md). The complete qualification entry points are:
 
@@ -125,6 +129,9 @@ make preflight   # the full fail-closed gate sequence
 
 Use focused, serial tests of changed modules locally. The exhaustive test and
 preflight entry points are for hosted CI or an authorised push/resource milestone.
+CI requires all seven inventoried categories to succeed; its final gate rejects
+missing, malformed, cancelled or skipped results. See the
+[workflow contract](VALIDATION.md#workflow-gates) for manual and scheduled runs.
 
 ## Security
 

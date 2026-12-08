@@ -24,18 +24,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.12.14"
+          python-version: "3.12.16"
       - name: Complete owning source admission
         run: python tools/validate_source_scope.py
-      - name: Create the repository environment the gates and their tests call
-        run: python -m venv .venv
-      - name: Install pinned toolchain
-        run: .venv/bin/python -m pip install -r requirements-dev.txt
+      - name: Install exact bootstrap distributions
+        run: |
+          python -m pip install --only-binary :all: --require-hashes -r requirements-bootstrap.lock
       - name: Install the system library the mesher links against
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libglu1-mesa
-      - name: Install the package with its pinned kernel library and CAD extra
-        run: .venv/bin/python -m pip install -e ".[cad]"
+      - name: Build the locked owning development environment with CAD
+        run: make bootstrap
       - name: Tests with complete coverage
-        run: .venv/bin/python -m pytest -q --cov --cov-branch --cov-fail-under=100
+        run: make test
+      - name: Consume the exact built wheel in independent base and CAD environments
+        run: make installed-consumers

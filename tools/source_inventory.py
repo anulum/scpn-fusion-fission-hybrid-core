@@ -22,6 +22,9 @@ _DATA_SUFFIXES = frozenset(
 _METADATA_FILES = frozenset(
     {
         ".editorconfig",
+        ".python-version",
+        "uv.lock",
+        "requirements-bootstrap.lock",
         ".gitattributes",
         ".gitignore",
         ".github/CODEOWNERS",
@@ -30,6 +33,7 @@ _METADATA_FILES = frozenset(
         "NOTICE",
         "src/scpn_fusion_fission_hybrid_core/py.typed",
         "docs/assets/repo_header.png",
+        "docs/assets/repo_header.xmp",
         "docs/assets/repo_header_keff_interval.png",
         "docs/assets/repo_header_neutron_economy.png",
     }

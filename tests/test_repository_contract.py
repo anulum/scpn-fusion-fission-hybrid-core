@@ -250,4 +250,16 @@ def test_kernel_library_pin_agrees_with_the_dependency_and_the_workflows() -> No
     assert scpn_reactor_kernels.__version__ == pin["version"]
     workflows = REPO / ".github" / "workflows"
     for name in ("reusable-static-policy.yml", "reusable-tests.yml", "pre-commit.yml"):
-        assert "pip install -e" in (workflows / name).read_text(encoding="utf-8"), name
+        assert "make bootstrap" in (workflows / name).read_text(encoding="utf-8"), name
+    import importlib.metadata
+    import json
+
+    installed = importlib.metadata.distribution("scpn-reactor-kernels")
+    origin = json.loads(installed.read_text("direct_url.json") or "{}")
+    assert origin["vcs_info"]["commit_id"] == pin["source_commit"]
+    import scpn_fusion_fission_hybrid_core
+
+    own = importlib.metadata.distribution("scpn-fusion-fission-hybrid-core")
+    assert own.version == scpn_fusion_fission_hybrid_core.__version__
+    own_origin = json.loads(own.read_text("direct_url.json") or "{}")
+    assert not own_origin.get("dir_info", {}).get("editable", False)

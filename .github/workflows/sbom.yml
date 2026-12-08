@@ -9,8 +9,7 @@
 name: SBOM
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions: {}
@@ -21,7 +20,7 @@ concurrency:
 
 jobs:
   inventory:
-    name: CycloneDX inventory of the pinned toolchain
+    name: CycloneDX inventory of the complete locked environment
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -30,13 +29,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.12.14"
-      - name: Generate CycloneDX SBOM for the development toolchain
+          python-version: "3.12.16"
+      - name: Install exact bootstrap distributions
         run: |
-          python -m pip install cyclonedx-bom==7.3.1
-          cyclonedx-py requirements requirements-dev.txt --output-file sbom.cdx.json
+          python -m pip install --only-binary :all: --require-hashes -r requirements-bootstrap.lock
+      - name: Build the complete locked dependency environment
+        run: make bootstrap
+      - name: Generate and validate the installed environment SBOM
+        run: |
+          mkdir -p build
+          make sbom
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: sbom
-          path: sbom.cdx.json
+          path: build/sbom.cdx.json
+          if-no-files-found: error
           retention-days: 30

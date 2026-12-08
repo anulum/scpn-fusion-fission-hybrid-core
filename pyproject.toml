@@ -7,7 +7,7 @@
 # SCPN Fusion Fission Hybrid Core — package and validation tooling configuration
 
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -165,6 +165,10 @@ convention = "numpy"
 known-first-party = [
     "scpn_fusion_fission_hybrid_core",
     "check_commit_trailers",
+    "check_ci_results",
+    "check_toolchain",
+    "generate_sbom",
+    "verify_installed_package",
     "manifest_io",
     "validate_reactor_domain",
     "derive_studio_descriptor",
@@ -223,6 +227,10 @@ test_roots = ["tests"]
 "src/scpn_fusion_fission_hybrid_core/plan_envelope.py" = ["tests/test_plan_envelope.py"]
 "tools/audit_workflows.py" = ["tests/test_audit_workflows.py"]
 "tools/check_commit_trailers.py" = ["tests/test_check_commit_trailers.py"]
+"tools/check_ci_results.py" = ["tests/test_check_ci_results.py"]
+"tools/check_toolchain.py" = ["tests/test_check_toolchain.py"]
+"tools/generate_sbom.py" = ["tests/test_generate_sbom.py"]
+"tools/verify_installed_package.py" = ["tests/test_verify_installed_package.py"]
 "tools/derive_studio_descriptor.py" = ["tests/test_derive_studio_descriptor.py"]
 "tools/generate_capability_inventory.py" = ["tests/test_generate_capability_inventory.py"]
 "tools/manifest_io.py" = ["tests/test_manifest_io.py"]
@@ -231,3 +239,43 @@ test_roots = ["tests"]
 "tools/source_profile.py" = ["tests/test_source_profile.py"]
 "tools/validate_reactor_domain.py" = ["tests/test_validate_reactor_domain.py"]
 "tools/validate_source_scope.py" = ["tests/test_validate_source_scope.py"]
+
+[dependency-groups]
+dev = [
+    "pre-commit==4.6.2",
+    "ruff==0.16.6",
+    "mypy==2.3.1",
+    "pytest==9.1.1",
+    "pytest-cov==7.1.0",
+    "coverage==7.16.0",
+    "reuse==6.2.0",
+    "PyYAML==6.0.3",
+    "types-PyYAML==6.0.12.20260815",
+    "numpy==2.5.2",
+    "matplotlib==3.11.1",
+]
+build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.3", "poetry-core==2.5.0"]
+ci = ["pip-audit==2.10.1", "cyclonedx-bom==7.5.0", "uv==0.13.4"]
+
+[tool.uv]
+required-version = "==0.13.4"
+# Noneditable bootstrap must rebuild when any wheel input changes.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "README.md" },
+    { file = "LICENSE" },
+    { file = "NOTICE.md" },
+    { file = "src/**/*.py" },
+    { file = "src/**/py.typed" },
+]
+# This lock qualifies the existing Linux/CPython 3.12 development and CAD cohort.
+# Published metadata remains >=3.12; other runtime platforms need qualification.
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.12'"]
+no-binary-package = ["reuse"]
+require-build-hashes = true
+build-constraint-dependencies = [
+    { requirement = "setuptools==84.2.1", hashes = ["sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2", "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc"] },
+    { requirement = "wheel==0.48.0", hashes = ["sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab", "sha256:94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322"] },
+    { requirement = "packaging==26.3", hashes = ["sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c", "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"] },
+    { requirement = "poetry-core==2.5.0", hashes = ["sha256:98ee465b66f7e14bb9fbe68fb5e00d0cff184f036993ec94610ae4b5612f3add", "sha256:81d04c9253b19d0604718268d781867c8f7b2128e5b25bbf1e84141eec6b89c4"] },
+]

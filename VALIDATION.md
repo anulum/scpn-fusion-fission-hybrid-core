@@ -15,8 +15,13 @@ followed by the evidence record of each implemented capability.
 
 ## Local gates
 
+After [bootstrap](docs/DEVELOPMENT.md), activate `.venv/qualified/bin/activate`
+for the direct commands below; Make uses that environment explicitly.
+
+
 | Gate | Command | Scope |
 |---|---|---|
+| Toolchain identity | `make toolchain` | owned environment, exact Python and installed uv |
 | Source admission | `python3 tools/validate_source_scope.py` | actual Git candidates, maintained roots, exact production/test ownership, strict native profiles |
 | Lint | `ruff check .` | all maintained Python, including `conftest.py` and `docs/assets/` |
 | Format | `ruff format --check .` | same scope |
@@ -31,18 +36,42 @@ followed by the evidence record of each implemented capability.
 | Documentation | `python3 tools/preflight.py --only docs` | UTF-8 readability and relative-link integrity of every Markdown file |
 | Orchestrated | `python3 tools/preflight.py` | fail-closed run of all gates above |
 
+`make sbom` additionally generates the installed environment inventory, validates
+its CycloneDX schema and compares every component/version with `uv.lock`. The
+root has the installed project version. Filesystem paths and missing, extra or
+duplicate components refuse before the workflow upload.
+
+`make installed-consumers` separately consumes the exact built wheel in
+independent base and CAD environments. It requires isolated execution,
+matching installed wheel provenance, source/resource/README equality, the
+immutable KERNELS origin and locked installed dependency versions. The base
+profile exercises actual optional-backend refusal; the CAD profile produces
+real B-rep and STEP evidence. Both exercise public analytic and geometry APIs.
+
 ## Workflow gates
 
-Definitions are present in-repository; they run on the hosted platform
-only once a remote exists under separate owner authority.
+CI definitions are versioned here. Local validation checks source policy;
+it does not prove a hosted run or branch-rule settings.
 
 The hosted surface is modular: `ci.yml` is a coordinator that carries
-only trigger policy, two reusable-workflow calls, and one stable
-fail-closed `gate` job aggregating every category (failure,
-cancellation, and unexpected skips all fail the gate). Every job is
-declared and owned exactly once in the versioned inventory
-`.github/workflow-inventory.json`, which the workflow-modularity guard
-verifies locally and in hosted CI.
+trigger policy, seven category calls and one stable `gate` job. Its exact
+required roster is `static-policy`, `tests`, `hooks`, `docs`, `audit`,
+`codeql` and `inventory`. All must succeed: failure, cancellation and
+unexpected skips fail the gate.
+
+`tools/check_ci_results.py` consumes GitHub's complete `toJSON(needs)`
+context through `NEEDS_JSON`. It rejects empty, missing, extra, duplicate or
+malformed job identities rather than treating an empty iteration as success.
+Job outputs cannot substitute for the job's actual result. Diagnostics do
+not print supplied outputs.
+
+Every workflow and job is owned in `.github/workflow-inventory.json`,
+schema version `1.1.0`. The guard binds the gate's actual executable and
+context to this same nonempty required roster. The two correctness workflows
+expose only `workflow_call`; the five callable categories retain their manual
+dispatch, and CodeQL and the dependency-policy lane retain their weekly
+schedules. Push and pull-request work enters through the coordinator, avoiding
+duplicate direct executions. Scorecard retains its standalone assessment.
 
 | Workflow | Purpose |
 |---|---|
@@ -55,6 +84,10 @@ verifies locally and in hosted CI.
 | `docs.yml` | strict documentation and link validation, no deployment |
 | `sbom.yml` | reproducible dependency inventory, no release |
 | `scorecard.yml` | read-only supply-chain analysis |
+
+Manual category runs keep their existing workflow names. A manual run of
+`ci.yml` exercises the complete required graph. These definitions do not
+publish packages, deploy services or grant runtime/control admission.
 
 ## Maintained source admission
 

@@ -16,7 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-RUFF_PROFILE_SHA256 = "76c1d1e7cdc3c3fb12e5363abb2acc94b5f1ef889ac43a1ec81950e65a60b9af"
+RUFF_PROFILE_SHA256 = "34f13157da1f303079cd08d439916b30b6c1a986e91577368fc96d1880023abd"
 GENERATED_PARTS = frozenset(
     {
         ".git",

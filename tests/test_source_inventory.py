@@ -49,6 +49,7 @@ def test_actual_package_and_legitimate_assets_are_enrolled(candidate: Path) -> N
         "go.mod",
         "package.json",
         "unknown.png",
+        "unknown.lock",
     ],
 )
 def test_ignore_rules_cannot_hide_unenrolled_source(candidate: Path, name: str) -> None:

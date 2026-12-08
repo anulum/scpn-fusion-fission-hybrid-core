@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-License-Identifier: AGPL-3.0-or-later
+Commercial license available
+© Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+© Code 2020–2026 Miroslav Šotek. All rights reserved.
+ORCID: 0009-0009-3560-0851
+Contact: www.anulum.li | protoscience@anulum.li
+SCPN-FUSION-FISSION-HYBRID-CORE — README illustration metadata
+-->
+<x:xmpmeta xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:x="adobe:ns:meta/">
+  <rdf:RDF>
+    <rdf:Description rdf:about="">
+      <dc:title>
+        <rdf:Alt>
+          <rdf:li xml:lang="x-default">SCPN-FUSION-FISSION-HYBRID-CORE — technical illustration</rdf:li>
+        </rdf:Alt>
+      </dc:title>
+      <dc:description>
+        <rdf:Alt>
+          <rdf:li xml:lang="x-default">Two concentric system regions mark the interface in a fusion–fission hybrid.</rdf:li>
+        </rdf:Alt>
+      </dc:description>
+      <dc:subject>
+        <rdf:Bag>
+          <rdf:li>SCPN-FUSION-FISSION-HYBRID-CORE</rdf:li>
+          <rdf:li>SCPN Reactor Systems</rdf:li>
+          <rdf:li>fusion device</rdf:li>
+          <rdf:li>AI-generated scientific illustration</rdf:li>
+        </rdf:Bag>
+      </dc:subject>
+      <dc:identifier>urn:sha256:4a3408bcb155fa55aea3d3b92183cce04844ff9537f5c1cfa815612c5aa0d82d</dc:identifier>
+      <dc:source>Original illustration urn:sha256:f61aef08b697ccfe8ac7f67f8e9f45a0fd7f03aad7cd6120c5ef5a4e08e0c1b8. Official white emblem urn:sha256:eb41d4bdf105d2deca838c3acb482d6966015824fe8d448a7da0b5f27c5fa596.</dc:source>
+      <dc:type>Illustration</dc:type>
+      <dc:format>image/png</dc:format>
+    </rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>

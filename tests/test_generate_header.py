@@ -48,12 +48,11 @@ def test_explicit_and_default_output_render_all_original_images(
             check=False,
         )
         assert result.returncode == 0, result.stderr
-        assert result.stdout.count("generated ") == 3
+        assert result.stdout.count("generated ") == 2
     namespace = runpy.run_path(str(REPOSITORY / "docs/assets/generate_header.py"))
     api_output = tmp_path / "api-rendered"
     assert namespace["main"](["--output-dir", str(api_output)]) == 0
     names = {
-        "repo_header.png",
         "repo_header_keff_interval.png",
         "repo_header_neutron_economy.png",
     }
@@ -70,4 +69,4 @@ def test_explicit_and_default_output_render_all_original_images(
             pixels = np.asarray(image.convert("RGB"))
         assert np.count_nonzero(np.any(pixels != [0, 5, 10], axis=2)) > 10000
         assert np.count_nonzero((pixels[:, :, 2] > 100) & (pixels[:, :, 0] < 100)) > 100
-    assert len(digests) == 3
+    assert len(digests) == 2

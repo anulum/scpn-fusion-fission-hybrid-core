@@ -28,17 +28,62 @@ from typing import Any, Final
 
 import yaml
 
+from check_ci_results import load_inventory
+
 INVENTORY_RELATIVE: Final = ".github/workflow-inventory.json"
 WORKFLOWS_RELATIVE: Final = ".github/workflows"
 INVENTORY_SCHEMA: Final = "scpn.workflow-inventory.v1"
-INVENTORY_SCHEMA_VERSION: Final = "1.0.0"
+INVENTORY_SCHEMA_VERSION: Final = "1.1.0"
 PINNED_USES: Final = re.compile(r"^[^@\s]+@[0-9a-f]{40}$")
 LOCAL_USES_PREFIX: Final = "./.github/workflows/"
-KINDS: Final = frozenset({"coordinator", "reusable", "standalone"})
+KINDS: Final = frozenset({"coordinator", "reusable", "callable", "standalone"})
 COORDINATOR_TOP_KEYS: Final = frozenset(
     {"name", True, "permissions", "concurrency", "jobs"}
 )
 GATE_JOB: Final = "gate"
+
+
+def _check_callable(
+    entry: dict[str, Any], triggers: set[str], errors: list[str]
+) -> None:
+    """Bind a callable lane to its explicit manual and scheduled trigger policy."""
+    declared = entry.get("triggers")
+    if not isinstance(declared, list) or not all(
+        isinstance(name, str) for name in declared
+    ):
+        errors.append(f"{entry['file']}: callable trigger list required")
+        return
+    names = set(declared)
+    if (
+        len(names) != len(declared)
+        or "workflow_call" not in names
+        or not names <= {"workflow_call", "workflow_dispatch", "schedule"}
+        or names != triggers
+    ):
+        errors.append(f"{entry['file']}: callable trigger policy differs")
+
+
+def _check_result_consumer(gate: dict[str, Any], errors: list[str]) -> None:
+    """Require the actual strict result consumer with the complete needs context."""
+    consumers = [
+        step
+        for step in gate.get("steps") or []
+        if isinstance(step, dict)
+        and step.get("run") == "python tools/check_ci_results.py"
+    ]
+    if len(consumers) != 1:
+        errors.append("coordinator: gate must invoke the exact result consumer once")
+        return
+    consumer = consumers[0]
+    environment = consumer.get("env")
+    if (
+        not isinstance(environment, dict)
+        or environment.get("NEEDS_JSON") != "${{ toJSON(needs) }}"
+        or "if" in consumer
+        or consumer.get("continue-on-error", False) is not False
+        or gate.get("continue-on-error", False) is not False
+    ):
+        errors.append("coordinator: gate must fail closed on every required result")
 
 
 def _entry_uses(job: dict[str, Any]) -> list[str]:
@@ -93,6 +138,8 @@ def _check_file_shape(
     if entry["kind"] == "reusable":
         if trigger_names != {"workflow_call"}:
             errors.append(f"{file}: reusable must expose only workflow_call")
+    elif entry["kind"] == "callable":
+        _check_callable(entry, trigger_names, errors)
     elif "workflow_call" in trigger_names:
         errors.append(f"{file}: only reusable workflows may expose workflow_call")
     for job_name, job in jobs.items():
@@ -106,7 +153,10 @@ def _check_file_shape(
 
 
 def _check_coordinator(
-    parsed: dict[Any, Any], reusable_files: set[str], errors: list[str]
+    parsed: dict[Any, Any],
+    reusable_files: set[str],
+    required_jobs: tuple[str, ...],
+    errors: list[str],
 ) -> None:
     """Check the coordinator contract.
 
@@ -116,6 +166,8 @@ def _check_coordinator(
         Parsed coordinator document.
     reusable_files
         Inventory-declared reusable workflow file names.
+    required_jobs
+        Exact nonempty roster consumed by the actual required gate.
     errors
         Violation sink; findings are appended in place.
     """
@@ -147,13 +199,43 @@ def _check_coordinator(
     if not isinstance(gate, dict):
         errors.append("coordinator: aggregate gate job missing")
         return
-    if set(gate.get("needs") or []) != call_jobs:
+    needs = gate.get("needs")
+    if (
+        not isinstance(needs, list)
+        or not all(isinstance(name, str) for name in needs)
+        or len(needs) != len(call_jobs)
+        or set(needs) != call_jobs
+    ):
         errors.append("coordinator: gate must need every category call exactly once")
+    if set(required_jobs) != call_jobs:
+        errors.append("coordinator: category calls differ from required job roster")
     if str(gate.get("if", "")).strip() != "always()":
         errors.append("coordinator: gate must run with if: always()")
-    script = json.dumps(gate.get("steps", []))
-    if "needs." not in script or "result" not in script or "exit 1" not in script:
-        errors.append("coordinator: gate must fail closed on any non-success result")
+    _check_result_consumer(gate, errors)
+
+
+def _read_inventory(
+    root: Path, errors: list[str]
+) -> tuple[dict[str, Any], tuple[str, ...]] | None:
+    """Read the existing workflow schema and the strict shared result-job roster."""
+    try:
+        inventory = json.loads((root / INVENTORY_RELATIVE).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        errors.append(f"inventory unreadable: {error}")
+        return None
+    if not isinstance(inventory, dict):
+        errors.append("inventory: object required")
+        return None
+    if inventory.get("schema") != INVENTORY_SCHEMA:
+        errors.append("inventory: wrong schema identifier")
+    if inventory.get("schema_version") != INVENTORY_SCHEMA_VERSION:
+        errors.append("inventory: wrong schema_version")
+    try:
+        required_jobs = load_inventory(root).required_jobs
+    except (OSError, ValueError):
+        errors.append("inventory: invalid strict required-job contract")
+        required_jobs = ()
+    return inventory, required_jobs
 
 
 def audit(root: Path) -> list[str]:
@@ -170,21 +252,18 @@ def audit(root: Path) -> list[str]:
         Every violation found; empty when the tree is compliant.
     """
     errors: list[str] = []
-    inventory_path = root / INVENTORY_RELATIVE
     workflows_dir = root / WORKFLOWS_RELATIVE
-    try:
-        inventory: dict[str, Any] = json.loads(
-            inventory_path.read_text(encoding="utf-8")
-        )
-    except (OSError, ValueError) as error:
-        return [f"inventory unreadable: {error}"]
-    if inventory.get("schema") != INVENTORY_SCHEMA:
-        errors.append("inventory: wrong schema identifier")
-    if inventory.get("schema_version") != INVENTORY_SCHEMA_VERSION:
-        errors.append("inventory: wrong schema_version")
+    loaded = _read_inventory(root, errors)
+    if loaded is None:
+        return errors
+    inventory, required_jobs = loaded
     entries: list[dict[str, Any]] = inventory.get("workflows", [])
     declared = {entry["file"] for entry in entries}
-    present = {path.name for path in sorted(workflows_dir.glob("*.yml"))}
+    present = {
+        path.name
+        for pattern in ("*.yml", "*.yaml")
+        for path in workflows_dir.glob(pattern)
+    }
     if declared != present:
         errors.append(
             f"inventory files {sorted(declared)} differ from tree {sorted(present)}"
@@ -200,12 +279,13 @@ def audit(root: Path) -> list[str]:
         if entry["kind"] not in KINDS:
             errors.append(f"{file}: unknown kind {entry['kind']!r}")
         category = entry["category"]
-        categories.append(category)
-        if not (isinstance(category, int) and 1 <= category <= 11):
+        if type(category) is int:
+            categories.append(category)
+        if type(category) is not int or not 1 <= category <= 11:
             errors.append(f"{file}: category outside the taxonomy")
         if entry["kind"] == "coordinator":
             coordinators.append(file)
-        if entry["kind"] == "reusable":
+        if entry["kind"] in {"reusable", "callable"}:
             reusable_files.add(file)
         raw = (workflows_dir / file).read_bytes()
         if len(raw) > limits["max_bytes"]:
@@ -226,7 +306,9 @@ def audit(root: Path) -> list[str]:
     if len(coordinators) != 1:
         errors.append("inventory: exactly one coordinator is required")
     elif coordinators[0] in parsed_by_file:
-        _check_coordinator(parsed_by_file[coordinators[0]], reusable_files, errors)
+        _check_coordinator(
+            parsed_by_file[coordinators[0]], reusable_files, required_jobs, errors
+        )
     return errors
 
 

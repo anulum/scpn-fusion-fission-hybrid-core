@@ -32,6 +32,10 @@ def candidate(tmp_path: Path) -> Path:
         )
     for name in (
         "pyproject.toml",
+        ".python-version",
+        "uv.lock",
+        "requirements-bootstrap.lock",
+        "requirements-bootstrap.txt",
         "Makefile",
         ".pre-commit-config.yaml",
         ".gitignore",

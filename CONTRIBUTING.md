@@ -44,16 +44,17 @@ Contributions are coordinated directly with the owner
 ## Workflow
 
 ```bash
-make venv       # isolated uv environment; development tools and owning package
+make bootstrap  # locked .venv/qualified; see docs/DEVELOPMENT.md for prerequisites
 make scope      # actual maintained source and native gate enrolment
 make lint
 make typecheck  # complete configured package/tool/test/root/artwork scope
-.venv/bin/pytest -q tests/test_configuration.py  # choose the changed module
+.venv/qualified/bin/python -m pytest -q tests/test_configuration.py  # choose the changed module
 ```
 
-The CAD extra remains optional. Install it explicitly with
-`uv pip install --link-mode hardlink --python .venv/bin/python -e ".[cad]"`
-when qualifying CAD. Artwork dependencies are development tools, not runtime
+The CAD extra remains optional for runtime consumers. The default development
+bootstrap includes CAD for its dedicated tests; `CAD=0` selects a static-only
+profile. [Development setup](docs/DEVELOPMENT.md) documents protected environment
+paths, exact tool versions and native workflow checks. Artwork dependencies are development tools, not runtime
 requirements. Every new production module needs an exact dedicated test owner
 and complete strict/lint/coverage enrolment in the same change.
 

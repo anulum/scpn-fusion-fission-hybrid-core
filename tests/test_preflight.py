@@ -114,6 +114,7 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
     """The plan names every gate from VALIDATION.md exactly once."""
     names = [name for name, _ in build_gate_plan(tmp_path)]
     assert names == [
+        "toolchain",
         "source-scope",
         "ruff-check",
         "ruff-format",

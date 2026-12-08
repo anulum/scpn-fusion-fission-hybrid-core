@@ -201,13 +201,14 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
         Gate names with their command vectors; ``None`` marks the internal
         documentation gate.
     """
-    bin_dir = root / ".venv" / "bin"
+    bin_dir = root / ".venv" / "qualified" / "bin"
     python = str(bin_dir / "python")
     validate = [python, "tools/validate_reactor_domain.py", "reactor-domain.json"]
     map_path = monorepo_map_path(root)
     if map_path is not None:
         validate += ["--map", str(map_path)]
     return [
+        ("toolchain", [python, "tools/check_toolchain.py", "--check"]),
         ("source-scope", [python, "tools/validate_source_scope.py"]),
         ("ruff-check", [str(bin_dir / "ruff"), "check", "."]),
         ("ruff-format", [str(bin_dir / "ruff"), "format", "--check", "."]),
@@ -229,7 +230,7 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
             [python, "tools/generate_capability_inventory.py", "--check"],
         ),
         ("reuse", [str(bin_dir / "reuse"), "lint"]),
-        ("actionlint", ["actionlint"]),
+        ("actionlint", [str(bin_dir / "actionlint")]),
         ("workflows", [python, "tools/audit_workflows.py"]),
         ("docs", None),
     ]

@@ -12,6 +12,8 @@ version = 1
 # machine-readable artefacts are annotated here instead of in-file.
 [[annotations]]
 path = [
+    ".python-version",
+    "uv.lock",
     "src/scpn_fusion_fission_hybrid_core/py.typed",
     "reactor-domain.json",
     "studio/portfolio-descriptor.json",

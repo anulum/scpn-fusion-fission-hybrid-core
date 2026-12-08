@@ -9,8 +9,7 @@
 name: Pre-commit
 
 on:
-  push:
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions: {}
@@ -30,11 +29,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.12.14"
-      - name: Build the pinned repository virtual environment
+          python-version: "3.12.16"
+      - name: Install exact bootstrap distributions
         run: |
-          python -m venv .venv
-          .venv/bin/pip install -r requirements-dev.txt
-          .venv/bin/pip install -e .
+          python -m pip install --only-binary :all: --require-hashes -r requirements-bootstrap.lock
+      - name: Build the locked owning development environment
+        run: make bootstrap CAD=0
       - name: Run pre-commit on all files
-        run: .venv/bin/pre-commit run --all-files --show-diff-on-failure
+        run: .venv/qualified/bin/python -m pre_commit run --all-files --show-diff-on-failure

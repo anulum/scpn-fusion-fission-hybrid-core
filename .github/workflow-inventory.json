@@ -1,80 +1,143 @@
 {
   "schema": "scpn.workflow-inventory.v1",
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "coordinator": "ci.yml",
   "aggregate_gate": {
     "workflow": "ci.yml",
     "job": "gate",
-    "contract": "depends on every reusable category exactly once, runs on always(), fails on any non-success result"
+    "contract": "exact nonempty inventoried needs roster; always(); strict JSON result consumer rejects every non-success, missing, extra, or duplicate identity"
   },
   "size_limits": {
     "max_lines": 1000,
     "max_bytes": 102400
   },
-  "omitted_categories": [3, 5, 6, 7, 10, 11],
+  "omitted_categories": [
+    3,
+    5,
+    6,
+    7,
+    10,
+    11
+  ],
   "workflows": [
     {
       "file": "ci.yml",
       "kind": "coordinator",
       "category": 1,
-      "jobs": ["static-policy", "tests", "gate"],
+      "jobs": [
+        "static-policy",
+        "tests",
+        "hooks",
+        "docs",
+        "audit",
+        "codeql",
+        "inventory",
+        "gate"
+      ],
       "owner": "coordinator and stable required gate"
     },
     {
       "file": "reusable-static-policy.yml",
       "kind": "reusable",
       "category": 2,
-      "jobs": ["run"],
+      "jobs": [
+        "run"
+      ],
       "owner": "static analysis, repository policy and workflow governance"
     },
     {
       "file": "reusable-tests.yml",
       "kind": "reusable",
       "category": 4,
-      "jobs": ["run"],
+      "jobs": [
+        "run"
+      ],
       "owner": "unit, component and scientific quality"
     },
     {
       "file": "pre-commit.yml",
-      "kind": "standalone",
+      "kind": "callable",
       "category": 2,
-      "jobs": ["pre-commit"],
-      "owner": "hook parity with the local pre-commit surface"
+      "jobs": [
+        "pre-commit"
+      ],
+      "owner": "hook parity with the local pre-commit surface",
+      "triggers": [
+        "workflow_call",
+        "workflow_dispatch"
+      ]
     },
     {
       "file": "codeql.yml",
-      "kind": "standalone",
+      "kind": "callable",
       "category": 8,
-      "jobs": ["analyse"],
-      "owner": "code scanning"
+      "jobs": [
+        "analyse"
+      ],
+      "owner": "code scanning",
+      "triggers": [
+        "workflow_call",
+        "workflow_dispatch",
+        "schedule"
+      ]
     },
     {
       "file": "security-audit.yml",
-      "kind": "standalone",
+      "kind": "callable",
       "category": 8,
-      "jobs": ["audit"],
-      "owner": "secrets, dependency, licence and workflow policy"
+      "jobs": [
+        "audit"
+      ],
+      "owner": "secrets, dependency, licence and workflow policy",
+      "triggers": [
+        "workflow_call",
+        "workflow_dispatch",
+        "schedule"
+      ]
     },
     {
       "file": "scorecard.yml",
       "kind": "standalone",
       "category": 8,
-      "jobs": ["analysis"],
+      "jobs": [
+        "analysis"
+      ],
       "owner": "read-only supply-chain analysis"
     },
     {
       "file": "sbom.yml",
-      "kind": "standalone",
+      "kind": "callable",
       "category": 8,
-      "jobs": ["inventory"],
-      "owner": "reproducible dependency inventory"
+      "jobs": [
+        "inventory"
+      ],
+      "owner": "reproducible dependency inventory",
+      "triggers": [
+        "workflow_call",
+        "workflow_dispatch"
+      ]
     },
     {
       "file": "docs.yml",
-      "kind": "standalone",
+      "kind": "callable",
       "category": 9,
-      "jobs": ["validate"],
-      "owner": "documentation and link validation"
+      "jobs": [
+        "validate"
+      ],
+      "owner": "documentation and link validation",
+      "triggers": [
+        "workflow_call",
+        "workflow_dispatch"
+      ]
     }
+  ],
+  "required_jobs": [
+    "static-policy",
+    "tests",
+    "hooks",
+    "docs",
+    "audit",
+    "codeql",
+    "inventory"
   ]
 }
