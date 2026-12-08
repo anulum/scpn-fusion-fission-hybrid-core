@@ -7,9 +7,17 @@
 # SCPN Fusion Fission Hybrid Core — citation metadata
 cff-version: 1.2.0
 message: >-
-  If you reference this repository, cite it as below. Version 0.1.0 is the
-  first release; its archive DOI is added here once Zenodo has issued it.
+  If you reference this repository, cite it as below. The concept DOI
+  resolves to the latest archived version; the version DOI names one release.
 type: software
+doi: "10.5281/zenodo.24977155"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24977155"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.24977156"
+    description: "Version 0.1.0 DOI"
 title: SCPN Fusion Fission Hybrid Core
 abstract: >-
   Governed device-family repository for the fusion-fission hybrid

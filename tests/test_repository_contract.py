@@ -86,7 +86,7 @@ REQUIRED_IGNORE_LINES = (
 
 FORBIDDEN_BADGE_MARKERS = (
     "api.reuse.software/badge/",
-    "api.scorecard.dev/projects/",
+    "api.securityscorecards.dev/",
     "bestpractices.dev/projects/",
     "pypi.org/project/",
 )
@@ -99,6 +99,14 @@ WORKFLOW_BADGES = {
     "Docs": "docs.yml",
 }
 STATIC_BADGES = {
+    "OpenSSF Scorecard": (
+        "https://api.scorecard.dev/projects/github.com/anulum/scpn-fusion-fission-hybrid-core/badge",
+        "https://scorecard.dev/viewer/?uri=github.com/anulum/scpn-fusion-fission-hybrid-core",
+    ),
+    "DOI": (
+        "https://zenodo.org/badge/DOI/10.5281/zenodo.24977155.svg",
+        "https://doi.org/10.5281/zenodo.24977155",
+    ),
     "License: AGPL-3.0-or-later": (
         "https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg",
         "LICENSE",
@@ -209,8 +217,21 @@ def test_readme_badges_are_exactly_the_earned_set() -> None:
         ),
         ("[![Docs]", "[![Coverage]", "Coverage: badge is not"),
         ("[![Sponsor]", "[![Sponsors]", "Sponsor: earned badge missing"),
+        ("zenodo.24977155.svg", "zenodo.24977156.svg", "DOI: bound"),
+        (
+            "api.scorecard.dev/projects",
+            "api.scorecard.dev/project",
+            "OpenSSF Scorecard: bound",
+        ),
     ],
-    ids=["wrong-workflow", "foreign-repository", "unknown-badge", "dropped-badge"],
+    ids=[
+        "wrong-workflow",
+        "foreign-repository",
+        "unknown-badge",
+        "dropped-badge",
+        "version-doi-in-badge",
+        "wrong-scorecard-path",
+    ],
 )
 def test_unbound_badge_is_detected(before: str, after: str, expected: str) -> None:
     """A badge bound to anything but the earned evidence is a finding."""
