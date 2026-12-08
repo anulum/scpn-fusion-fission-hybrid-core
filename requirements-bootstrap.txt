@@ -7,4 +7,4 @@
 # SCPN Fusion Fission Hybrid Core — exact bootstrap distribution identities
 
 pip==26.2.1
-uv==0.13.4
+uv==0.13.13
