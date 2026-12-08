@@ -366,3 +366,20 @@ def test_kernel_library_pin_agrees_with_the_dependency_and_the_workflows() -> No
     assert own.version == scpn_fusion_fission_hybrid_core.__version__
     own_origin = json.loads(own.read_text("direct_url.json") or "{}")
     assert not own_origin.get("dir_info", {}).get("editable", False)
+
+
+def test_compatibility_list_names_the_dev_group_versions() -> None:
+    """``requirements-dev.txt`` lists exactly the ``dev`` dependency group's pins."""
+    import tomllib
+
+    text = (REPO / "requirements-dev.txt").read_text(encoding="utf-8")
+    lines = [line for line in text.splitlines() if line and not line.startswith("#")]
+    listed = {
+        name: version for name, _, version in (line.partition("==") for line in lines)
+    }
+    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+    group = project["dependency-groups"]["dev"]
+    declared = {
+        name: version for name, _, version in (item.partition("==") for item in group)
+    }
+    assert listed == declared

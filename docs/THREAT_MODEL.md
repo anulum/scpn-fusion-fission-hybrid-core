@@ -33,12 +33,12 @@ implementation, solver seam, federation) is added.
 - **Downstream consumer** (SPO, CONTROL, STUDIO tooling): trusts the
   manifest only as far as its digest and validator verdicts; must not be
   able to read more authority out of the metadata than the manifest grants.
-- **Hosted CI** (future, after a remote exists): untrusted-by-default
-  execution environment; workflows therefore carry empty top-level
-  permissions, per-job least privilege, pinned action commit objects, and
-  bounded timeouts.
-- **Supply chain**: the pinned Python toolchain in `requirements-dev.txt`
-  and the pinned GitHub Actions are the only third-party code paths.
+- **Hosted CI**: untrusted-by-default execution environment; workflows
+  therefore carry empty top-level permissions, per-job least privilege,
+  pinned action commit objects, and bounded timeouts.
+- **Supply chain**: the hash-locked Python toolchain (`uv.lock` and
+  `requirements-bootstrap.lock`) and the pinned GitHub Actions are the only
+  third-party code paths.
 
 ## Misuse paths and mitigations
 

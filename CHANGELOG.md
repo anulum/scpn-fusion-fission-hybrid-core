@@ -85,6 +85,10 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Fixed
 
+- `requirements-dev.txt`, the compatibility list of the direct development
+  requirements, names the versions of the `dev` dependency group again, and
+  a test keeps the two equal; the threat model names the hash-locked
+  toolchain and the hosted CI as they are.
 - The strict dependency audit audits every locked dependency again: the
   export excludes the first-party kernel library, which is pinned to a
   commit of its own repository and audited there, as in the group's other

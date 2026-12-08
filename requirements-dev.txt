@@ -8,15 +8,15 @@
 #
 # Compatibility list of direct development requirements. The complete hashed
 # graph is uv.lock; installed device/kernel requirements live in pyproject.toml.
-pre-commit==4.6.2
-ruff==0.16.6
-mypy==2.3.1
-pytest==9.1.1
+pre-commit==4.7.0
+ruff==0.17.6
+mypy==2.4.1
+pytest==9.2.0
 pytest-cov==7.1.0
-coverage==7.16.0
-reuse==6.2.0
-PyYAML==6.0.3
-types-PyYAML==6.0.12.20260815
+coverage==7.18.0
+reuse==6.3.0
+PyYAML==6.0.4
+types-PyYAML==6.0.12.20261206
 
 # Headless documentation artwork is maintained and exercised by the same gates.
 numpy==2.5.2
