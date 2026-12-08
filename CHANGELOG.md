@@ -61,6 +61,15 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Fixed
 
+- The strict dependency audit audits every locked dependency again: the
+  export excludes the first-party kernel library, which is pinned to a
+  commit of its own repository and audited there, as in the group's other
+  cores. Every dependency the audit then reported moves to a release with
+  the fixes: virtualenv 21.7.8 to 21.16.0 (CVE-2026-113717), with
+  python-discovery 1.6.0 to 1.9.10, and filelock 3.32.5 to 4.3.3, for the
+  hook runner and the audit cache; pillow 12.3.0 to 13.0.0 for the plots;
+  and, for the CAD viewer, aiohttp 3.14.3 to 3.14.5, multidict 6.7.1 to
+  7.2.1, yarl 1.24.5 to 1.25.1 and msgpack 1.2.2 to 1.2.4.
 - Added the nullable `timing_uncertainty_s` channel member (always `null`;
   no event-relative candidate is applicable) so the diagnostic-plan
   channel shape matches the portfolio-uniform envelope 1.1.0 contract;

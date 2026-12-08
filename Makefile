@@ -55,7 +55,7 @@ toolchain:
 locks:
 	"$(UV)" lock --check --python "$(PYTHON_VERSION)"
 	"$(UV)" export --locked --python "$(PYTHON_VERSION)" --all-groups --all-extras \
-	    --no-emit-project --format pylock.toml --output-file build/locks/pylock.toml
+	    --no-emit-project --no-emit-package scpn-reactor-kernels --format pylock.toml --output-file build/locks/pylock.toml
 
 scope:
 	"$(PYTHON)" tools/validate_source_scope.py
