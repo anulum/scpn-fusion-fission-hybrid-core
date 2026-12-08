@@ -24,6 +24,16 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 - The OpenSSF Scorecard badge, now that the Scorecard workflow publishes its
   result.
 
+### Changed
+
+- The kernel library dependency moves to its 3.0.0 release (commit `f60bd1b4`,
+  from the 0.1.0.dev0 commit `9ea9eaee`) in `pyproject.toml`, `uv.lock` and
+  the `kernel_library` pin of `reactor-domain.json` (version, source commit
+  and the SHA-256 of its `kernel-inventory.json`). The eight kernels this
+  repository uses are all in the 3.0.0 inventory. The Studio descriptor, the
+  capability inventory and the plan-envelope test fixture, which bind the
+  manifest's SHA-256, are re-derived with their own tools.
+
 ### Fixed
 
 - `make build` removes `build/distributions` before it builds, so only this

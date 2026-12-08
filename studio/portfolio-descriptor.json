@@ -72,7 +72,7 @@
     "manifest_path": "reactor-domain.json",
     "manifest_schema": "scpn.reactor-domain.v1",
     "manifest_schema_version": "1.0.0",
-    "manifest_sha256": "5d0408682f699b521fd505c66c00ea597b3e59ba2df8e4075127110e4697535c",
+    "manifest_sha256": "5f0c393a7601923ce553f951bc56cf7752fc5739eec472d46acc11da8bced316",
     "repository": "SCPN-FUSION-FISSION-HYBRID-CORE"
   },
   "spo_registry": {

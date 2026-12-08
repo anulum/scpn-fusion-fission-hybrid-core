@@ -1399,8 +1399,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "scpn-reactor-kernels", git = "https://github.com/anulum/scpn-reactor-kernels.git?rev=9ea9eaee41a4378a8c23e647bbfde01bfb21bc49" },
-    { name = "scpn-reactor-kernels", extras = ["cad"], marker = "extra == 'cad'", git = "https://github.com/anulum/scpn-reactor-kernels.git?rev=9ea9eaee41a4378a8c23e647bbfde01bfb21bc49" },
+    { name = "scpn-reactor-kernels", git = "https://github.com/anulum/scpn-reactor-kernels.git?rev=f60bd1b4f0f721e3426d6dd1bd07920b25a2e418" },
+    { name = "scpn-reactor-kernels", extras = ["cad"], marker = "extra == 'cad'", git = "https://github.com/anulum/scpn-reactor-kernels.git?rev=f60bd1b4f0f721e3426d6dd1bd07920b25a2e418" },
 ]
 provides-extras = ["cad"]
 
@@ -1433,13 +1433,14 @@ dev = [
 
 [[package]]
 name = "scpn-reactor-kernels"
-version = "0.1.0.dev0"
-source = { git = "https://github.com/anulum/scpn-reactor-kernels.git?rev=9ea9eaee41a4378a8c23e647bbfde01bfb21bc49#9ea9eaee41a4378a8c23e647bbfde01bfb21bc49" }
+version = "3.0.0"
+source = { git = "https://github.com/anulum/scpn-reactor-kernels.git?rev=f60bd1b4f0f721e3426d6dd1bd07920b25a2e418#f60bd1b4f0f721e3426d6dd1bd07920b25a2e418" }
 
 [package.optional-dependencies]
 cad = [
     { name = "cadquery" },
     { name = "gmsh" },
+    { name = "trame" },
 ]
 
 [[package]]
