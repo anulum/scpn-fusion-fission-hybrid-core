@@ -252,7 +252,7 @@ dev = [
     "PyYAML==6.0.4",
     "types-PyYAML==6.0.12.20261206",
     "numpy==2.5.2",
-    "matplotlib==3.11.1",
+    "matplotlib==3.11.2",
 ]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.3", "poetry-core==2.5.0"]
 ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.13.4"]
