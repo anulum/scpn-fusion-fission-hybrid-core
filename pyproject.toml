@@ -242,20 +242,20 @@ test_roots = ["tests"]
 
 [dependency-groups]
 dev = [
-    "pre-commit==4.6.2",
-    "ruff==0.16.6",
-    "mypy==2.3.1",
-    "pytest==9.1.1",
+    "pre-commit==4.7.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
     "pytest-cov==7.1.0",
-    "coverage==7.16.0",
-    "reuse==6.2.0",
-    "PyYAML==6.0.3",
-    "types-PyYAML==6.0.12.20260815",
+    "coverage==7.18.0",
+    "reuse==6.3.0",
+    "PyYAML==6.0.4",
+    "types-PyYAML==6.0.12.20261206",
     "numpy==2.5.2",
     "matplotlib==3.11.1",
 ]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.3", "poetry-core==2.5.0"]
-ci = ["pip-audit==2.10.1", "cyclonedx-bom==7.5.0", "uv==0.13.4"]
+ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.13.4"]
 
 [tool.uv]
 required-version = "==0.13.4"

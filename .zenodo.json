@@ -1,9 +1,10 @@
 {
   "title": "SCPN Fusion Fission Hybrid Core",
-  "description": "Governed device-family repository for the fusion-fission hybrid configuration within the SCPN Reactor Systems Research Group. Currently architecture-only: coupling boundary contracts, CONTROL adapter specification, and validation tooling, with no implemented reactor capability.",
+  "description": "Governed device-family repository for the fusion-fission hybrid configuration within the SCPN Reactor Systems Research Group. Evidence maturity computational_prototype: a validated device configuration model, diagnostic and clock semantics aligned with the SCPN Phase Orchestrator observability catalogue, level-0 device physics (the published closed-form figures of merit of a hybrid: the thermal power it produces for the fusion power it consumes and the fission reactors its bred fuel supports), and tessellated and B-rep models of the radial build with a STEP export. All parameter sets are synthetic; no real machine is described, nothing here is a nuclear-safety, criticality-safety or licensing statement, and the claim inventory is empty.",
   "upload_type": "software",
   "access_right": "open",
   "license": "AGPL-3.0-or-later",
+  "version": "0.1.0",
   "creators": [
     {
       "name": "Šotek, Miroslav",

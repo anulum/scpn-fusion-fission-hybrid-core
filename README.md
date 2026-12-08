@@ -15,6 +15,16 @@ SCPN Fusion Fission Hybrid Core — README
 
 # SCPN Fusion Fission Hybrid Core
 
+[![CI](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/codeql.yml)
+[![Pre-commit](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/pre-commit.yml/badge.svg?branch=main)](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/pre-commit.yml)
+[![Security audit](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/security-audit.yml/badge.svg?branch=main)](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/security-audit.yml)
+[![Docs](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/anulum/scpn-fusion-fission-hybrid-core/actions/workflows/docs.yml)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[![Commercial license available](https://img.shields.io/badge/Commercial_license-available-success.svg)](mailto:protoscience@anulum.li?subject=SCPN%20Fusion%20Fission%20Hybrid%20Core%20Commercial%20License)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/anulum)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-anulum-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/anulum)
+
 Governed device-family repository for fusion–fission hybrid systems within
 the SCPN Reactor Systems Research Group. This repository is the designated
 owner of device-level truth for the `fusion_fission_hybrid` configuration
@@ -99,6 +109,92 @@ blanket-concept, and fuel-cycle choices are configuration facets, not
 separate claims. No capability has reached any
 evidence-maturity state beyond `computational_prototype`.
 
+## Installation
+
+The package needs Python 3.12 or later. It is installed from this
+repository; it is not on PyPI yet.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install "scpn-fusion-fission-hybrid-core @ git+https://github.com/anulum/scpn-fusion-fission-hybrid-core.git@v0.1.0"
+```
+
+The optional CAD back-end (B-rep geometry and STEP export) is the `cad`
+extra; it also needs the host's OpenGL utility library (`libglu1-mesa` on
+Debian and Ubuntu):
+
+```bash
+python -m pip install "scpn-fusion-fission-hybrid-core[cad] @ git+https://github.com/anulum/scpn-fusion-fission-hybrid-core.git@v0.1.0"
+```
+
+For an environment whose every download is checked against a hash, install
+from a checkout of the release tag with the repository's own locks: the
+bootstrap lock installs pip and uv by hash, and uv then installs the package
+and every dependency from `uv.lock`, whose entries carry their hashes, into
+`.venv` (add `--extra cad` for the CAD back-end):
+
+```bash
+git clone --branch v0.1.0 https://github.com/anulum/scpn-fusion-fission-hybrid-core.git
+cd scpn-fusion-fission-hybrid-core
+python3 -m venv .venv-bootstrap
+.venv-bootstrap/bin/python -m pip install --only-binary :all: --require-hashes -r requirements-bootstrap.lock
+.venv-bootstrap/bin/uv sync --locked --no-default-groups --no-editable
+```
+
+## Quick start
+
+Validate a synthetic fusion–fission hybrid configuration (a subcritical
+depleted-uranium blanket with k_eff 0.9 driven by 10^19 neutrons per
+second) and compose its level-0 physics record for a declared blanket,
+driver and reactor pairing at an engineering Q' of 2: the hybrid's overall
+electrical efficiency and the number of fission reactors of equal thermal
+power that one hybrid supports. The parameter set describes no real
+machine; the registry pin is the one this repository binds to.
+
+```python
+from scpn_fusion_fission_hybrid_core import (
+    HybridInputs,
+    configuration_from_record,
+    level0_physics,
+)
+
+record = {
+    "identifier": "fusion_fission_hybrid",
+    "blanket": {"k_effective": 0.9, "fertile_class": "depleted_uranium"},
+    "source": {"source_rate_per_s": 1.0e19},
+    "registry": {
+        "version": "1.0.0",
+        "digest_sha256": "786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090",
+    },
+}
+configuration = configuration_from_record(record)
+print(configuration.digest_sha256())
+inputs = HybridInputs(
+    breeding_rate=1.0,
+    energy_multiplication=2.0,
+    engineering_q=2.0,
+    conversion_ratio=0.5,
+    capture_fission_ratio=0.25,
+    thermal_efficiency=0.4,
+)
+point = level0_physics(configuration, inputs).operating_point
+print(
+    f"electrical efficiency {point.hybrid_electrical_efficiency:.3f}, "
+    f"supported fission reactors {point.supported_fission_reactors:.2f}"
+)
+```
+
+It prints the configuration digest and the two figures:
+
+```text
+ffe1b5b1928720236073bc6524d0b584fe338d7465a7ab8c3dbe998b4dd2a589
+electrical efficiency 0.183, supported fission reactors 7.91
+```
+
+`tests/test_readme_quick_start.py` runs this example and compares its output
+with the text above.
+
 ## Architecture
 
 The five-surface boundary and the position of this repository in the SCPN
@@ -147,8 +243,24 @@ REUSE 3.x (`REUSE.toml`).
 
 ## Citation
 
-Citation metadata is provided in [`CITATION.cff`](CITATION.cff). No release,
-version, or DOI exists yet; cite the repository state you inspected.
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Version 0.1.0
+is the first release; its archive DOI is added here once Zenodo has issued it.
+
+<p align="center">
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/protoscience_logo.png" height="44" alt="PROTOSCIENCE">
+  </a>
+  <br><br>
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/anulum_logo.png" height="70" alt="ANULUM">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/fortis_studio_logo.jpg" height="70" alt="Fortis Studio">
+  </a>
+  <br>
+  <em>Developed by <a href="https://www.anulum.li">ANULUM</a> / Fortis Studio under PROTOSCIENCE</em>
+</p>
 
 ## Text and data mining reservation
 

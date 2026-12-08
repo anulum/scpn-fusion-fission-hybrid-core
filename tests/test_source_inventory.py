@@ -28,7 +28,7 @@ def test_actual_package_and_legitimate_assets_are_enrolled(candidate: Path) -> N
     assert (
         candidate / "src/scpn_fusion_fission_hybrid_core/py.typed"
     ).read_bytes() == b""
-    assert len(list((candidate / "docs/assets").glob("*.png"))) == 3
+    assert len(list((candidate / "docs/assets").glob("*.png"))) == 5
 
 
 @pytest.mark.parametrize(

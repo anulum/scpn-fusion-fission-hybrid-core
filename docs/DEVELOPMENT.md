@@ -79,9 +79,11 @@ make sbom
 Run only the relevant test module locally. Full `make test` and full preflight
 remain hosted/pre-push qualification commands. Build outputs and lock exports
 stay under `build/`; they are local artifacts, not releases or provenance
-attestations. `make locks` checks currentness and exports the complete declared
-dependency graph, including optional/build/CI groups and the immutable Git
-kernel source. An export is not an advisory-audit result.
+attestations. `make locks` checks that `uv.lock` is current, including the
+immutable Git pin of the kernel library, and exports the complete declared
+dependency graph, including optional/build/CI groups, without the kernel
+library itself, which is audited in its own repository. An export is not an
+advisory-audit result.
 
 `make installed-consumers` builds the current wheel, creates separate owned
 `.venv/consumer-base` and `.venv/consumer-cad` environments from the runtime

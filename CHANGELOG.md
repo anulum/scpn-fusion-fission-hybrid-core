@@ -12,8 +12,22 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 ### Changed
 
+- The README carries the Buy Me a Coffee badge beside GitHub Sponsors and
+  closes with the PROTOSCIENCE, ANULUM and Fortis Studio logos. The owner's
+  brand marks are in `docs/assets/brand/` under
+  `LicenseRef-Owner-Supplied-Emblem`, each pinned by SHA-256 in
+  `tests/test_brand_marks.py`.
+- The development and audit tools move to the versions of the group's other
+  cores (pre-commit 4.7.0, ruff 0.17.6, mypy 2.4.1, pytest 9.2.0, coverage
+  7.18.0, reuse 6.3.0, PyYAML 6.0.4, types-PyYAML 6.0.12.20261206 and
+  cyclonedx-bom 9.0.2), with `uv.lock` regenerated; the code-scanning,
+  Scorecard, artifact-upload and Go set-up actions and the reuse and typos
+  hooks move to their newest releases, and the Scorecard workflow publishes
+  its result.
 - The XMP sidecar of the README artwork (`docs/assets/repo_header.xmp`)
   drops one subject entry and the source digests of the private master
   illustration and emblem; it keeps the title, the description, the
@@ -26,7 +40,8 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
   by the source inventory, records the new digest.
 - The generated header figures (`docs/assets/repo_header_*.png`) carry the
   same house set instead of the plotting library's name;
-  `docs/assets/generate_header.py` writes that set and drops the name.
+  `docs/assets/generate_header.py` writes that set, drops the name and no
+  longer writes `repo_header.png`, the owner's artwork.
 - Add a guarded, pinned development environment and complete dependency locks;
   align Make, hooks and CI, generate a portable installed-environment SBOM and
   consume the exact built wheel in independent base and optional CAD profiles.
@@ -50,6 +65,15 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Added
 
+- Installation and quick-start sections in the README; a test runs the
+  example, compares its output with the README text, checks that every
+  install command names the tag of the declared version and that the
+  hash-locked install takes its tools from the bootstrap lock by hash and
+  everything else from `uv.lock`.
+- README badge block for the evidence this repository has earned: the CI,
+  CodeQL, pre-commit, security-audit and docs workflows on `main`, the
+  AGPL-3.0-or-later licence, the commercial licence route and GitHub
+  Sponsors, bound by a contract test; unearned services stay forbidden.
 - Diagnostic-plan depth: per-channel signal inventories, frame
   transformations with a fixed kind-admissibility table and connectivity
   rule, and a clock topology partitioning the physical clocks into rooted

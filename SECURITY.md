@@ -14,8 +14,8 @@ SCPN Fusion Fission Hybrid Core — SECURITY
 
 | State | Supported |
 |---|---|
-| Local `main` at current tip | yes — the only supported state |
-| Any released version | none exists |
+| `main` at its current tip | yes |
+| 0.1.0, the latest release | yes |
 
 The maintained Python surface includes device configuration, synthetic
 diagnostic declarations, analytic figures of merit, geometry/CAD adapters,

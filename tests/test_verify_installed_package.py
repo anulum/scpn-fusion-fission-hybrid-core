@@ -27,6 +27,7 @@ from verify_installed_package import verify_installation
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPT = REPO / "tools/verify_installed_package.py"
+PACKAGE_VERSION = importlib.metadata.version("scpn-fusion-fission-hybrid-core")
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,7 +324,7 @@ def test_actual_installed_metadata_or_resource_fault_refuses(
     """Concrete installed bytes and provenance faults fail the actual CLI."""
     runtime = runtimes["base"]
     site = _site(runtime)
-    own = site / "scpn_fusion_fission_hybrid_core-0.1.0.dev0.dist-info"
+    own = site / f"scpn_fusion_fission_hybrid_core-{PACKAGE_VERSION}.dist-info"
     if fault in {"receiver-marker", "kernel-marker"}:
         package = (
             "scpn_fusion_fission_hybrid_core"
@@ -347,7 +348,7 @@ def test_actual_installed_metadata_or_resource_fault_refuses(
         )
         text = path.read_text()
         version = (
-            "0.1.0.dev0"
+            PACKAGE_VERSION
             if fault == "receiver-version"
             else importlib.metadata.version("coverage")
         )
