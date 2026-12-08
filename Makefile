@@ -43,11 +43,13 @@ bootstrap:
 	    --python "$(PYTHON_VERSION)" --all-groups $(UV_EXTRAS) --no-editable
 	"$(PYTHON)" tools/check_toolchain.py --check --environment "$(abspath $(ENVIRONMENT))"
 	"$(UV)" pip check --python "$(PYTHON)"
-	# The tests build real child environments offline from this cache. A locked sync caches the wheels but not
-	# the registry metadata an offline install resolves against, so resolve the two measurement tools once.
-	printf 'coverage==%s\nuv==%s\n' "$$("$(PYTHON)" -c 'import importlib.metadata as m; print(m.version("coverage"))')" "$(UV_VERSION)" \
-	    | "$(UV)" pip compile --no-config --quiet --no-header --no-deps \
-	    --python-version "$(PYTHON_VERSION)" - > /dev/null
+	# The tests build real child environments offline from this cache. A locked sync caches neither the registry
+	# metadata an offline install resolves against nor, when the environment is already complete (for example after
+	# the cache was cleared), the wheels; so install the two measurement tools once into a throwaway target.
+	rm -rf build/.measurement-tools
+	"$(UV)" pip install --no-config --quiet --no-deps --python "$(PYTHON)" --target build/.measurement-tools \
+	    "coverage==$$("$(PYTHON)" -c 'import importlib.metadata as m; print(m.version("coverage"))')" "uv==$(UV_VERSION)"
+	rm -rf build/.measurement-tools
 
 toolchain:
 	"$(PYTHON)" tools/check_toolchain.py --check --environment "$(abspath $(ENVIRONMENT))"
@@ -79,6 +81,8 @@ docs:
 	"$(PYTHON)" tools/preflight.py --only docs
 
 build: toolchain
+	# Only this build's archives: a stale wheel or sdist from another version would be installed or audited too.
+	rm -rf build/distributions
 	"$(UV)" build --python "$(PYTHON_VERSION)" --sdist --wheel --out-dir build/distributions
 
 installed-consumers: build

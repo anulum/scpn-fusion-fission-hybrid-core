@@ -24,6 +24,15 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 - The OpenSSF Scorecard badge, now that the Scorecard workflow publishes its
   result.
 
+### Fixed
+
+- `make build` removes `build/distributions` before it builds, so only this
+  build's wheel and source archive are there to install or audit; `make
+  bootstrap` installs the two measurement tools (coverage and uv) once into a
+  throwaway target, so their wheels and registry metadata are in the uv cache
+  for the offline child environments even when the environment was already
+  complete and the cache had been cleared.
+
 ## [0.1.0] - 2026-12-08
 
 ### Changed
