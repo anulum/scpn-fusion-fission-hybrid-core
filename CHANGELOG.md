@@ -26,6 +26,11 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Changed
 
+- The development toolchain moves to uv 0.13.13 (from 0.13.4) and pip 26.3
+  (from 26.2.1) in the bootstrap requirements and their hash lock, the
+  Makefile, `pyproject.toml` and the development guide, and to matplotlib
+  3.11.2 (from 3.11.1), with `uv.lock` regenerated; the workflows use
+  actions/setup-python 7.1.0, pinned to the release's commit.
 - The kernel library dependency moves to its 3.0.0 release (commit `f60bd1b4`,
   from the 0.1.0.dev0 commit `9ea9eaee`) in `pyproject.toml`, `uv.lock` and
   the `kernel_library` pin of `reactor-domain.json` (version, source commit

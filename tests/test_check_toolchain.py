@@ -235,7 +235,7 @@ def test_real_resolver_mismatch_or_absence_is_detected(
     path = candidate / "pyproject.toml"
     path.write_text(
         path.read_text().replace(
-            'required-version = "==0.13.4"', 'required-version = "==0.13.3"'
+            'required-version = "==0.13.13"', 'required-version = "==0.13.3"'
         )
     )
     environment = _environment(candidate, install_uv=installed)

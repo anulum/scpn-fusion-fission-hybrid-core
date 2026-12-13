@@ -10,7 +10,7 @@ SCPN Fusion Fission Hybrid Core — development profile
 
 # Development environment
 
-The development profile uses Python 3.12.16 and uv 0.13.4. The complete
+The development profile uses Python 3.12.16 and uv 0.13.13. The complete
 transitive graph is in `uv.lock`; build dependencies have exact versions and
 artifact hashes. `requirements-bootstrap.lock` contains the complete pinned
 pip/uv bootstrap graph. `requirements-dev.txt` lists the direct development
@@ -18,7 +18,7 @@ requirements for compatibility; it is not the complete dependency lock.
 
 ## First setup
 
-If uv 0.13.4 is already available, run `make bootstrap UV=/path/to/uv`.
+If uv 0.13.13 is already available, run `make bootstrap UV=/path/to/uv`.
 Otherwise create a separate bootstrap environment. This first-time block stops
 before writing if its path already exists or the environment container is an
 alias:
