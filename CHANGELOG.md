@@ -14,6 +14,12 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Added
 
+- `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
+  reporting route, the owner, the licence, the linked policies, the security
+  tools the workflows run and the release distribution points, and
+  `MAINTAINERS.md` with the bus factor (one).
+  `tests/test_security_insights.py` binds every fact the document states to
+  the repository.
 - The text and data mining reservation of the README is also in a root
   `NOTICE` file, with its REUSE sidecar, as in the group's other
   repositories.
