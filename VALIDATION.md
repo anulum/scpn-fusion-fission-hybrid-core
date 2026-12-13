@@ -18,9 +18,8 @@ followed by the evidence record of each implemented capability.
 After [bootstrap](docs/DEVELOPMENT.md), activate `.venv/qualified/bin/activate`
 for the direct commands below; Make uses that environment explicitly.
 
-
 | Gate | Command | Scope |
-|---|---|---|
+| --- | --- | --- |
 | Toolchain identity | `make toolchain` | owned environment, exact Python and installed uv |
 | Source admission | `python3 tools/validate_source_scope.py` | actual Git candidates, maintained roots, exact production/test ownership, strict native profiles |
 | Lint | `ruff check .` | all maintained Python, including `conftest.py` and `docs/assets/` |
@@ -74,7 +73,7 @@ schedules. Push and pull-request work enters through the coordinator, avoiding
 duplicate direct executions. Scorecard retains its standalone assessment.
 
 | Workflow | Purpose |
-|---|---|
+| --- | --- |
 | `ci.yml` | coordinator and stable required gate |
 | `reusable-static-policy.yml` | lint, format, typing, domain policy, workflow guard |
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
@@ -326,7 +325,7 @@ Anchors — six numbers ORNL/PPA-79/3 prints, each recovered **from a
 built record or a built relation** rather than stored beside one:
 
 | Printed | Where | Recovered |
-|---|---|---|
+| --- | --- | --- |
 | `1.33` | denominator of equation 17 | exactly, as the same IEEE double |
 | `R_o = 68` | equation 19 | 68.15 |
 | `Q' ~ 1.4` for electrical self-sufficiency | page 26 | 1.396 |
@@ -349,7 +348,6 @@ Evidence record of the `device_3d_model` capability
 `docs/adr/0006-device-3d-and-cad-models.md`).
 Consumer contract, written from this repository's own code:
 `docs/DEVICE_3D_MODEL_CONTRACT.md`.
-
 
 What is exercised, all under the 100 % statement-and-branch coverage gate:
 

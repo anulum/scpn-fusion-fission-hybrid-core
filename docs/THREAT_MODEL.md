@@ -18,7 +18,7 @@ implementation, solver seam, federation) is added.
 ## Assets
 
 | Asset | Why it matters |
-|---|---|
+| --- | --- |
 | `reactor-domain.json` | source of project identity; downstream projects bind to it |
 | `studio/portfolio-descriptor.json` | what the portfolio layer would ingest; must never overstate maturity |
 | `capability-inventory.json` | public truthfulness of "zero implemented capabilities" |
@@ -43,7 +43,7 @@ implementation, solver seam, federation) is added.
 ## Misuse paths and mitigations
 
 | Misuse path | Mitigation |
-|---|---|
+| --- | --- |
 | Editing the descriptor or inventory to imply implemented capability | both files are generated; `--check` drift gates in pre-commit, preflight, and CI fail on any manual edit |
 | Adding a capability or claim without evidence | validator fails on non-empty `capabilities`/`claims` at `architecture_only` |
 | Re-pinning the SPO registry silently | validator fails on version/digest mismatch against the manifest's recorded values (and against the portfolio map when present) |

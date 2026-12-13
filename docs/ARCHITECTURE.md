@@ -20,7 +20,7 @@ The capability inventory contains all five; the claim inventory is empty.
 Both are generated from `reactor-domain.json` and drift-checked.
 
 | Capability | Public implementation | Design and evidence |
-|---|---|---|
+| --- | --- | --- |
 | Device configuration | `DeviceConfiguration`, parameter objects, parsers and canonical records | [ADR 0002](adr/0002-device-configuration-model.md); [configuration evidence](../VALIDATION.md#device-configuration-model) |
 | Diagnostic and clock semantics | Synthetic diagnostic plans, frames, clock relations, signal declarations and `PlanEnvelope` | [ADR 0003](adr/0003-diagnostic-clock-semantics.md), [ADR 0004](adr/0004-signal-frame-clock-depth.md); [diagnostic evidence](../VALIDATION.md#diagnostic-and-clock-semantics) |
 | Level-0 device physics | `HybridInputs`, `level0_physics` and `Level0Physics` | [ADR 0005](adr/0005-level0-device-physics.md); [analytic evidence](../VALIDATION.md#level-0-device-physics) |
@@ -125,7 +125,7 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
 ## Repository layout
 
 | Path | Role |
-|---|---|
+| --- | --- |
 | `reactor-domain.json` | portable source of project identity and contracts |
 | `studio/portfolio-descriptor.json` | derived Studio descriptor, `not_federated` |
 | `capability-inventory.json` | generated five-capability inventory with empty claims |

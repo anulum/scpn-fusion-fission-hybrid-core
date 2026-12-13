@@ -17,7 +17,7 @@ from the code rather than from a template. Design record:
 ## The two tiers
 
 | Tier | Record | Schema | Built from |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | G1, tessellated | `DeviceModel3D` | `scpn.fusion-fission-hybrid-3d-model.v1` 1.0.0 | the library's `geometry` group |
 | G2, B-rep | `DeviceModelCAD` | `scpn.fusion-fission-hybrid-cad-model.v1` 1.0.0 | the library's `cad` group |
 
@@ -29,7 +29,7 @@ without a B-rep back-end.
 ## Units and frame
 
 | Quantity | Value |
-|---|---|
+| --- | --- |
 | length | metre |
 | handedness | right |
 | axis | `z` along the axis of the plasma column and of the blanket stack |
@@ -42,7 +42,7 @@ radial build in, and the field names carry it.
 ## The bodies, in this order
 
 | Name | Role | Material token |
-|---|---|---|
+| --- | --- | --- |
 | `plasma_column` | `plasma` | `plasma` |
 | `first_wall` | `structure` | `structural_steel` |
 | `coolant_channel` | `coolant` | `coolant_water` |

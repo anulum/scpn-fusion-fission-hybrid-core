@@ -14,6 +14,16 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Added
 
+- Supply-chain and CI hardening: every workflow job starts with the pinned
+  egress-hardening step; the security audit scans the hashed graphs
+  (`uv.lock` and the bootstrap lock) with osv-scanner and runs the
+  repository's own Semgrep rules
+  (`.semgrep.yml`) in a digest-pinned container without network; pull
+  requests get a dependency review. `tests/test_ci_hardening.py` keeps the
+  arrangement in place.
+- Lint hooks for YAML (yamllint), Markdown (markdownlint-cli2) and TOML
+  (taplo), and a conventional-commit form check at commit-msg beside the
+  trailer check.
 - `SECURITY-INSIGHTS.yml`, an OpenSSF Security Insights 2.2.0 document of the
   reporting route, the owner, the licence, the linked policies, the security
   tools the workflows run and the release distribution points, and
@@ -32,6 +42,11 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 
 ### Changed
 
+- Markdown and TOML files follow the new linters: table separator rows carry
+  spaces; e-mail addresses are autolinked; the NOTICE title is a heading;
+  repeated `Added` and `Changed` lists within a release section are one list (no
+  entry changed); TOML comments are aligned (`pyproject.toml`; the data are
+  unchanged).
 - The development toolchain moves to uv 0.13.13 (from 0.13.4) and pip 26.3
   (from 26.2.1) in the bootstrap requirements and their hash lock, the
   Makefile, `pyproject.toml` and the development guide, and to matplotlib
@@ -104,6 +119,14 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
 - Add an artwork output-directory option while retaining the original scenes
   and default asset location; pin generation dependencies as development tools.
 
+- Studio portfolio descriptor schema ratified at version 1.1.0 after
+  downstream review, before any consumer adoption (1.0.0 superseded
+  unconsumed): canonical JSON Schema published in-repository with a strict
+  unknown-field policy, explicit source repository, nullable lifecycle
+  evidence pointer, nullable versioned control-intent reference, ratified
+  capability item shape, and a machine-protection object (independent
+  final-veto owner with availability `not_assessed`) replacing the former
+  boolean flag.
 
 ### Added
 
@@ -124,28 +147,6 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
   fixture is regenerated from the public surface and re-pinned. All new
   members are declarations: no observation, phase, mapping, or control
   authority is created.
-
-### Fixed
-
-- `requirements-dev.txt`, the compatibility list of the direct development
-  requirements, names the versions of the `dev` dependency group again, and
-  a test keeps the two equal; the threat model names the hash-locked
-  toolchain and the hosted CI as they are.
-- The strict dependency audit audits every locked dependency again: the
-  export excludes the first-party kernel library, which is pinned to a
-  commit of its own repository and audited there, as in the group's other
-  cores. Every dependency the audit then reported moves to a release with
-  the fixes: virtualenv 21.7.8 to 21.16.0 (CVE-2026-113717), with
-  python-discovery 1.6.0 to 1.9.10, and filelock 3.32.5 to 4.3.3, for the
-  hook runner and the audit cache; pillow 12.3.0 to 13.0.0 for the plots;
-  and, for the CAD viewer, aiohttp 3.14.3 to 3.14.5, multidict 6.7.1 to
-  7.2.1, yarl 1.24.5 to 1.25.1 and msgpack 1.2.2 to 1.2.4.
-- Added the nullable `timing_uncertainty_s` channel member (always `null`;
-  no event-relative candidate is applicable) so the diagnostic-plan
-  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
-  fixture regenerated and re-pinned.
-
-### Added
 
 - Local gate parity with the wider ecosystem: the pre-commit chain now
   also runs REUSE licensing compliance and a typographical checker
@@ -225,13 +226,22 @@ SCPN Fusion Fission Hybrid Core — CHANGELOG
   SBOM, pre-commit, and Scorecard workflow definitions (read-only
   permissions; no publication or deployment workflows).
 
-### Changed
+### Fixed
 
-- Studio portfolio descriptor schema ratified at version 1.1.0 after
-  downstream review, before any consumer adoption (1.0.0 superseded
-  unconsumed): canonical JSON Schema published in-repository with a strict
-  unknown-field policy, explicit source repository, nullable lifecycle
-  evidence pointer, nullable versioned control-intent reference, ratified
-  capability item shape, and a machine-protection object (independent
-  final-veto owner with availability `not_assessed`) replacing the former
-  boolean flag.
+- `requirements-dev.txt`, the compatibility list of the direct development
+  requirements, names the versions of the `dev` dependency group again, and
+  a test keeps the two equal; the threat model names the hash-locked
+  toolchain and the hosted CI as they are.
+- The strict dependency audit audits every locked dependency again: the
+  export excludes the first-party kernel library, which is pinned to a
+  commit of its own repository and audited there, as in the group's other
+  cores. Every dependency the audit then reported moves to a release with
+  the fixes: virtualenv 21.7.8 to 21.16.0 (CVE-2026-113717), with
+  python-discovery 1.6.0 to 1.9.10, and filelock 3.32.5 to 4.3.3, for the
+  hook runner and the audit cache; pillow 12.3.0 to 13.0.0 for the plots;
+  and, for the CAD viewer, aiohttp 3.14.3 to 3.14.5, multidict 6.7.1 to
+  7.2.1, yarl 1.24.5 to 1.25.1 and msgpack 1.2.2 to 1.2.4.
+- Added the nullable `timing_uncertainty_s` channel member (always `null`;
+  no event-relative candidate is applicable) so the diagnostic-plan
+  channel shape matches the portfolio-uniform envelope 1.1.0 contract;
+  fixture regenerated and re-pinned.
