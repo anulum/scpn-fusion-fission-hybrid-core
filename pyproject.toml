@@ -251,7 +251,7 @@ dev = [
     "reuse==6.3.0",
     "PyYAML==6.0.4",
     "types-PyYAML==6.0.12.20261206",
-    "numpy==2.5.2",
+    "numpy==2.5.5",
     "matplotlib==3.11.2",
 ]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.3", "poetry-core==2.5.0"]

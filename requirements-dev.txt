@@ -19,5 +19,5 @@ PyYAML==6.0.4
 types-PyYAML==6.0.12.20261206
 
 # Headless documentation artwork is maintained and exercised by the same gates.
-numpy==2.5.2
+numpy==2.5.5
 matplotlib==3.11.2
