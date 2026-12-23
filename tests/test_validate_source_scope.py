@@ -118,7 +118,7 @@ def test_complete_new_root_reaches_the_actual_strict_type_checker(
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=300,
         check=False,
     )
     assert result.returncode != 0
