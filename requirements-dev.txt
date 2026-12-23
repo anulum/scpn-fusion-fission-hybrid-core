@@ -20,6 +20,7 @@ types-PyYAML==6.0.12.20261206
 basedpyright==1.40.2
 pydoclint==0.12.0
 pytest-randomly==5.1.0
+hypothesis==6.170.29
 mkdocs==1.6.1
 mkdocs-material==9.8.2
 towncrier==26.9.0

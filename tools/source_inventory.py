@@ -67,6 +67,7 @@ _UNTRACKED_EXCLUDES = (
     "/.venv",
     "/__pycache__/",
     "/.pytest_cache/",
+    "/.hypothesis/",
     "/.mypy_cache/",
     "/.ruff_cache/",
     "/docs/internal/",

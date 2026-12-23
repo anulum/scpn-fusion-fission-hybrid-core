@@ -79,7 +79,7 @@ versions:
 	UV_PROJECT_ENVIRONMENT="$(abspath .venv/versions)" "$(UV)" sync --locked --python "$(VERSION)" --no-default-groups --group test $(UV_EXTRAS) --no-editable
 	.venv/versions/bin/python -m pytest -q $(if $(filter 1,$(CAD)),,--deselect tests/test_geometry_cad.py) \
 	    tests/test_configuration.py tests/test_geometry_*.py tests/test_observability_*.py tests/test_parameters.py \
-	    tests/test_physics_*.py tests/test_plan_envelope.py tests/test_repository_contract.py
+	    tests/test_parser_properties.py tests/test_physics_*.py tests/test_plan_envelope.py tests/test_repository_contract.py
 
 validate:
 	"$(PYTHON)" tools/validate_reactor_domain.py reactor-domain.json
