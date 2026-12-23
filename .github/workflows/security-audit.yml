@@ -56,7 +56,8 @@ jobs:
       - name: Export every locked dependency including build and CAD groups
         run: make locks
       - name: Strict complete dependency audit
-        run: .venv/qualified/bin/python -m pip_audit --strict --locked build/locks
+        # Pillow has no fixed release; osv-scanner.toml holds the reason and the review date.
+        run: .venv/qualified/bin/python -m pip_audit --ignore-vuln GHSA-rr9w-vmjp-9cg9 --strict --locked build/locks
       - name: Licensing compliance
         run: .venv/qualified/bin/python -m reuse lint
       - name: Workflow policy lint
@@ -64,6 +65,7 @@ jobs:
       - name: Known-vulnerability scan of every lock (OSV)
         run: >-
           .venv/qualified/bin/osv-scanner scan source
+          --config osv-scanner.toml
           -L requirements.txt:requirements-bootstrap.lock
           -L uv.lock
           -L .github/web-checks/package-lock.json
