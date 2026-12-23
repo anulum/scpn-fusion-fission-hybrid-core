@@ -38,7 +38,7 @@ def _text(value: object) -> str:
 
 
 def _name(value: object) -> str:
-    """Normalize a distribution name according to Python packaging semantics."""
+    """Normalise a distribution name according to Python packaging semantics."""
     return re.sub(r"[-_.]+", "-", _text(value)).lower()
 
 
@@ -136,8 +136,10 @@ def validate_inventory(root: Path, output: Path) -> None:
 
     Parameters
     ----------
-    root, output
-        Source lock owner and the actual CycloneDX CLI output to check.
+    root
+        Repository that owns the source lock.
+    output
+        Actual CycloneDX CLI output to check.
 
     Notes
     -----
@@ -158,7 +160,7 @@ def validate_inventory(root: Path, output: Path) -> None:
         component = _object(item)
         name = _name(component["name"])
         if name in actual:
-            raise ValueError("duplicate normalized inventory component")
+            raise ValueError("duplicate normalised inventory component")
         actual[name] = _text(component["version"])
         by_name[name] = component
     expected: dict[str, str] = {}
@@ -182,8 +184,10 @@ def generate_inventory(root: Path, output: Path) -> None:
 
     Parameters
     ----------
-    root, output
-        Owning repository and output artifact. The input metadata is temporary;
+    root
+        Owning repository.
+    output
+        Output artifact. The input metadata is temporary;
         neither the source pyproject nor installed distribution is rewritten.
     """
     metadata = project_metadata(root)

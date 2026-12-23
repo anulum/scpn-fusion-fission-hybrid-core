@@ -58,8 +58,10 @@ def replace_profile(root: Path, old: str, new: str) -> None:
     ----------
     root
         Candidate repository root.
-    old, new
-        Exact existing configuration fragment and replacement.
+    old
+        Exact existing configuration fragment.
+    new
+        Its replacement.
     """
     path = root / "pyproject.toml"
     text = path.read_text(encoding="utf-8")
@@ -124,7 +126,14 @@ def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) 
         ("strict = true", "strict = false"),
         ("warn_unreachable = true", "warn_unreachable = false"),
         ('"tests", "conftest.py", "docs/assets"]', '"tests"]'),
+        ("[tool.basedpyright]", "[other.basedpyright]"),
+        ('typeCheckingMode = "standard"', 'typeCheckingMode = "off"'),
+        (
+            'include = ["src", "tools", "tests", "docs/assets", "conftest.py"]',
+            'include = ["src"]',
+        ),
         ("[tool.pytest.ini_options]", "[other.pytest.ini_options]"),
+        ('filterwarnings = ["error"]', "filterwarnings = []"),
         ('testpaths = ["tests"]', 'testpaths = ["src"]'),
         ('addopts = "-q"', 'addopts = "-q --ignore=tests"'),
         ("[tool.coverage.run]", "[other.coverage.run]"),

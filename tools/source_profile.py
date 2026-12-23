@@ -16,7 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-RUFF_PROFILE_SHA256 = "34f13157da1f303079cd08d439916b30b6c1a986e91577368fc96d1880023abd"
+RUFF_PROFILE_SHA256 = "f3fa1dcc7a2a9b3d88beb668f48bac6ecbc309885d19776c9d7952519cd9d722"
 GENERATED_PARTS = frozenset(
     {
         ".git",
@@ -134,18 +134,29 @@ def _quality(tool: dict[str, object], profile: SourceProfile) -> None:
     expected = set(profile.production_roots + profile.test_roots)
     if set(files) != expected | {PurePosixPath("conftest.py")} or mypy != {
         "strict": True,
-        "python_version": "3.12",
+        "python_version": "3.13",
         "warn_unreachable": True,
         "pretty": True,
         "mypy_path": ["tools", "src"],
     }:
         raise ValueError("mypy: strict complete maintained scope required")
+    second = _table(tool.get("basedpyright"), "basedpyright")
+    included = _paths(second.pop("include", None), "basedpyright.include")
+    if set(included) != set(files) or second != {
+        "extraPaths": ["tools", "src"],
+        "pythonVersion": "3.13",
+        "typeCheckingMode": "standard",
+    }:
+        raise ValueError("basedpyright: complete maintained scope required")
     pytest = _table(
         _table(tool.get("pytest"), "pytest").get("ini_options"), "pytest.ini_options"
     )
     paths = _paths(pytest.pop("testpaths", None), "pytest.testpaths")
-    if set(paths) != set(profile.test_roots) or pytest != {"addopts": "-q"}:
-        raise ValueError("pytest: complete test roots required")
+    if set(paths) != set(profile.test_roots) or pytest != {
+        "addopts": "-q",
+        "filterwarnings": ["error"],
+    }:
+        raise ValueError("pytest: complete test roots and strict warnings required")
     coverage = _table(tool.get("coverage"), "coverage")
     run = _table(coverage.get("run"), "coverage.run")
     sources = _paths(run.pop("source", None), "coverage.source")

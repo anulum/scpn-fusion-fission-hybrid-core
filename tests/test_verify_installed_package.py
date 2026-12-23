@@ -19,6 +19,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -127,17 +128,16 @@ def runtimes(tmp_path_factory: pytest.TempPathFactory) -> Iterator[dict[str, Run
         yield actual
 
 
-def _run(
+def _command(
     runtime: Runtime,
     *,
     source: Path = REPO,
     profile: str = "base",
-    cwd: Path | None = None,
     digest: str | None = None,
     flags: tuple[str, ...] = ("-I",),
     output: Path | None = None,
-) -> GateResult:
-    """Execute the shipped checker with real isolation and subprocess coverage."""
+) -> list[str]:
+    """Return the isolated call of the shipped checker with subprocess coverage."""
     command = [
         str(runtime.environment / "bin/python"),
         *flags,
@@ -163,6 +163,12 @@ def _run(
     ]
     if output is not None:
         command.extend(["--output", str(output)])
+    return command
+
+
+def _run(runtime: Runtime, *, cwd: Path | None = None, **options: Any) -> GateResult:
+    """Execute the shipped checker, outside the repository unless told otherwise."""
+    command = _command(runtime, **options)
     return run_command_gate(
         "isolated-installed-consumer", command, cwd or runtime.external
     )
@@ -257,12 +263,11 @@ def test_real_context_refusals(runtimes: dict[str, Runtime], boundary: str) -> N
     )
 
 
-def test_ambient_source_path_is_rejected(
-    runtimes: dict[str, Runtime], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_ambient_source_path_is_rejected(runtimes: dict[str, Runtime]) -> None:
     """The clean launch contract refuses PYTHONPATH even with actual isolation."""
-    monkeypatch.setenv("PYTHONPATH", str(REPO / "src"))
-    result = _run(runtimes["base"])
+    ambient = ["/usr/bin/env", f"PYTHONPATH={REPO / 'src'}"]
+    command = [*ambient, *_command(runtimes["base"])]
+    result = run_command_gate("ambient-path", command, runtimes["base"].external)
     assert not result.passed
     assert "PYTHONPATH must be absent" in result.detail
 

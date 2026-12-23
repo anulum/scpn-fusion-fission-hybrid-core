@@ -51,11 +51,17 @@ _METADATA_FILES = frozenset(
         "docs/assets/protoscience_logo.png",
         "docs/assets/repo_header_keff_interval.png",
         "docs/assets/repo_header_neutron_economy.png",
+        ".vale.ini",
+        "docs/assets/stylesheets/accessibility.css",
+        "changelog.d/changes.md.j2",
     }
 )
 _NATIVE_MANIFESTS = frozenset(
     {"Cargo.toml", "CMakeLists.txt", "go.mod", "package.json"}
 )
+# The accessibility checker has a manifest and an integrity-locked lock file but
+# no source of its own: a script beside it is still an unenrolled format.
+_TOOL_MANIFESTS = frozenset({".github/web-checks/package.json"})
 _UNTRACKED_EXCLUDES = (
     "/.envrc",
     "/.venv",
@@ -147,7 +153,7 @@ def validate_inventory(root: Path, profile: SourceProfile) -> None:
         source = root / path
         if source.is_dir():
             raise ValueError(f"{name}: nested repository needs its own profile")
-        if path.name in _NATIVE_MANIFESTS:
+        if path.name in _NATIVE_MANIFESTS and name not in _TOOL_MANIFESTS:
             raise ValueError(f"{name}: native language profile required")
         if path.suffix.lower() == ".py":
             if _python(root, path, profile):

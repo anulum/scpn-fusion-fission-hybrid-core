@@ -21,11 +21,11 @@ Both are generated from `reactor-domain.json` and drift-checked.
 
 | Capability | Public implementation | Design and evidence |
 | --- | --- | --- |
-| Device configuration | `DeviceConfiguration`, parameter objects, parsers and canonical records | [ADR 0002](adr/0002-device-configuration-model.md); [configuration evidence](../VALIDATION.md#device-configuration-model) |
-| Diagnostic and clock semantics | Synthetic diagnostic plans, frames, clock relations, signal declarations and `PlanEnvelope` | [ADR 0003](adr/0003-diagnostic-clock-semantics.md), [ADR 0004](adr/0004-signal-frame-clock-depth.md); [diagnostic evidence](../VALIDATION.md#diagnostic-and-clock-semantics) |
-| Level-0 device physics | `HybridInputs`, `level0_physics` and `Level0Physics` | [ADR 0005](adr/0005-level0-device-physics.md); [analytic evidence](../VALIDATION.md#level-0-device-physics) |
-| Device 3D model | `DeviceGeometry`, `build_device_model` and `DeviceModel3D` | [ADR 0006](adr/0006-device-3d-and-cad-models.md); [mesh evidence](../VALIDATION.md#device-3d-model) |
-| Device CAD model | `build_device_cad` and `DeviceModelCAD`, with the optional CAD back-end | [ADR 0006](adr/0006-device-3d-and-cad-models.md); [CAD evidence](../VALIDATION.md#device-cad-model) |
+| Device configuration | `DeviceConfiguration`, parameter objects, parsers and canonical records | [ADR 0002](adr/0002-device-configuration-model.md); [configuration evidence](https://github.com/anulum/scpn-fusion-fission-hybrid-core/blob/main/VALIDATION.md#device-configuration-model) |
+| Diagnostic and clock semantics | Synthetic diagnostic plans, frames, clock relations, signal declarations and `PlanEnvelope` | [ADR 0003](adr/0003-diagnostic-clock-semantics.md), [ADR 0004](adr/0004-signal-frame-clock-depth.md); [diagnostic evidence](https://github.com/anulum/scpn-fusion-fission-hybrid-core/blob/main/VALIDATION.md#diagnostic-and-clock-semantics) |
+| Level-0 device physics | `HybridInputs`, `level0_physics` and `Level0Physics` | [ADR 0005](adr/0005-level0-device-physics.md); [analytic evidence](https://github.com/anulum/scpn-fusion-fission-hybrid-core/blob/main/VALIDATION.md#level-0-device-physics) |
+| Device 3D model | `DeviceGeometry`, `build_device_model` and `DeviceModel3D` | [ADR 0006](adr/0006-device-3d-and-cad-models.md); [mesh evidence](https://github.com/anulum/scpn-fusion-fission-hybrid-core/blob/main/VALIDATION.md#device-3d-model) |
+| Device CAD model | `build_device_cad` and `DeviceModelCAD`, with the optional CAD back-end | [ADR 0006](adr/0006-device-3d-and-cad-models.md); [CAD evidence](https://github.com/anulum/scpn-fusion-fission-hybrid-core/blob/main/VALIDATION.md#device-cad-model) |
 
 These are source-declared capabilities with their own evidence scopes, not
 new independent scientific or installed-consumer qualification. They do not
@@ -142,7 +142,7 @@ in the maintained source/test/type/coverage contracts. Make, the source-admissio
 hook and both reusable correctness categories use the owning source guard.
 The CAD extra is optional; its installed/back-end evidence remains separate
 from ordinary Python or documentation checks. See
-[the validation boundaries](../VALIDATION.md#execution-and-evidence-boundaries)
+[the validation boundaries](https://github.com/anulum/scpn-fusion-fission-hybrid-core/blob/main/VALIDATION.md#execution-and-evidence-boundaries)
 for focused local checks and exhaustive hosted qualification.
 
 ## Contract surfaces and versioning

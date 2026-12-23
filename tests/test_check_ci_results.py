@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import json
 import os
-import runpy
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
 
 from check_ci_results import INVENTORY, load_inventory, main, require_success
+from preflight import GateResult, run_command_gate
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
@@ -202,39 +203,24 @@ def test_environment_entrypoint_accepts_and_refuses_without_dumping_outputs(
     assert "DO_NOT_LOG_OUTPUT_VALUE" not in output.out + output.err
 
 
+def run_script(context: str, *options: str) -> GateResult:
+    """Run the shipped script in a process that has the given context."""
+    script = [sys.executable, *options, "tools/check_ci_results.py"]
+    command = ["/usr/bin/env", f"NEEDS_JSON={context}", *script]
+    return run_command_gate("required-results", command, REPOSITORY)
+
+
 def test_actual_script_entrypoint_consumes_context(
     needs: dict[str, dict[str, object]],
 ) -> None:
     """The exact script path used by the final job runs its native input contract."""
-    previous = os.environ.get("NEEDS_JSON")
-    try:
-        os.environ["NEEDS_JSON"] = json.dumps(needs)
-        with pytest.raises(SystemExit) as outcome:
-            runpy.run_path(
-                str(REPOSITORY / "tools/check_ci_results.py"), run_name="__main__"
-            )
-        assert outcome.value.code == 0
-    finally:
-        if previous is None:
-            os.environ.pop("NEEDS_JSON", None)
-        else:
-            os.environ["NEEDS_JSON"] = previous
+    result = run_script(json.dumps(needs))
+    assert result.passed, result.detail
 
 
-def test_real_cli_propagates_missing_results_as_failure(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Actual process execution cannot report a partial GitHub context as success."""
-    import sys
-
-    from preflight import run_command_gate
-
-    monkeypatch.setenv("NEEDS_JSON", "{}")
-    result = run_command_gate(
-        "required-results",
-        [sys.executable, "-S", "tools/check_ci_results.py"],
-        REPOSITORY,
-    )
+def test_real_cli_propagates_missing_results_as_failure() -> None:
+    """Without site packages too, a partial GitHub context is no success."""
+    result = run_script("{}", "-S")
     assert not result.passed
     assert "CI gate refused" in result.detail
 

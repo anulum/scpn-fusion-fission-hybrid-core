@@ -106,14 +106,16 @@ def prepare_environment(root: Path, environment: Path) -> None:
 
     Parameters
     ----------
-    root, environment
-        Owning repository and nested environment path.
+    root
+        Owning repository.
+    environment
+        Environment path nested in the repository.
 
     Notes
     -----
     The owner record is a sibling so uv can create the initially absent
     environment. Existing unregistered files or environments are never adopted,
-    synchronized, renamed or removed by this command.
+    synchronised, renamed or removed by this command.
     """
     profile = load_profile(root)
     target, owner = _paths(root, environment)
@@ -142,8 +144,10 @@ def validate_runtime(root: Path, environment: Path) -> ToolchainProfile:
 
     Parameters
     ----------
-    root, environment
-        Repository profile and its previously reserved environment.
+    root
+        Repository that holds the profile.
+    environment
+        Its previously reserved environment.
 
     Returns
     -------
@@ -166,8 +170,10 @@ def check_environment(root: Path, environment: Path) -> None:
 
     Parameters
     ----------
-    root, environment
-        Owning repository and its managed development environment.
+    root
+        Owning repository.
+    environment
+        Its managed development environment.
     """
     profile = validate_runtime(root, environment)
     if importlib.metadata.version("uv") != profile.uv_version:

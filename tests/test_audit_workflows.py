@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import shutil
 import sys
@@ -110,10 +111,10 @@ def test_real_commit_hook_rejects_unregistered_workflow(
     )
     shutil.copyfile(REPO / ".pre-commit-config.yaml", root / ".pre-commit-config.yaml")
     (root / ".venv").symlink_to(REPO / ".venv", target_is_directory=True)
-    initialized = run_command_gate(
+    initialised = run_command_gate(
         "candidate-git", ["/usr/bin/git", "init", "--initial-branch=main"], root
     )
-    assert initialized.passed, initialized.detail
+    assert initialised.passed, initialised.detail
     filename = WORKFLOWS + "/unexpected" + suffix
     (root / filename).write_text("name: Unregistered\non: push\njobs: {}\n")
     checked = run_command_gate(
@@ -137,10 +138,10 @@ def test_main_reports_pass_for_committed_tree(capsys: Any) -> None:
     assert "workflow-audit: PASS" in capsys.readouterr().out
 
 
-def test_main_defaults_to_working_directory(capsys: Any, monkeypatch: Any) -> None:
+def test_main_defaults_to_working_directory(capsys: Any) -> None:
     """Without arguments the guard audits the current working directory."""
-    monkeypatch.chdir(REPO)
-    assert main([]) == 0
+    with contextlib.chdir(REPO):
+        assert main([]) == 0
     capsys.readouterr()
 
 
@@ -232,7 +233,7 @@ def test_only_reusables_may_expose_workflow_call(tmp_path: Path) -> None:
 
 
 def test_scalar_trigger_is_normalised(tmp_path: Path) -> None:
-    """Normalize a native standalone trigger without changing callable policy."""
+    """Normalise a native standalone trigger without changing callable policy."""
     root = _tree(tmp_path)
     path = root / WORKFLOWS / "scorecard.yml"
     source = path.read_text(encoding="utf-8")
@@ -245,7 +246,7 @@ def test_scalar_trigger_is_normalised(tmp_path: Path) -> None:
 
 
 def test_quoted_on_key_is_recognised(tmp_path: Path) -> None:
-    """Normalize a native standalone trigger without changing callable policy."""
+    """Normalise a native standalone trigger without changing callable policy."""
     root = _tree(tmp_path)
     path = root / WORKFLOWS / "scorecard.yml"
     source = path.read_text(encoding="utf-8")

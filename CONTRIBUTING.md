@@ -58,6 +58,10 @@ paths, exact tool versions and native workflow checks. Artwork dependencies are 
 requirements. Every new production module needs an exact dedicated test owner
 and complete strict/lint/coverage enrolment in the same change.
 
+The same toolchain is available as a development container
+(`.devcontainer/devcontainer.json`). A change that a reader can notice adds a
+fragment in [`changelog.d/`](changelog.d/README.md).
+
 Before a commit, run the relevant focused gates, inspect the staged patch and
 run the normal hooks. Full `make test validate preflight` qualification is
 reserved for hosted CI or an authorised push/resource milestone; a local

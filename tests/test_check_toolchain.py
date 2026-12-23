@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 import importlib.metadata
-import runpy
 import shutil
 import sys
 from pathlib import Path
@@ -128,7 +127,7 @@ def test_original_and_external_paths_are_never_reserved(
 
 
 def test_unmanaged_existing_content_is_preserved(candidate: Path) -> None:
-    """A directory name does not authorize synchronization of unknown contents."""
+    """A directory name does not authorise synchronisation of unknown contents."""
     environment = candidate / ".venv/qualified"
     environment.mkdir(parents=True)
     payload = environment / "owner-material"
@@ -190,7 +189,7 @@ def test_incomplete_managed_paths_refuse(candidate: Path, kind: str) -> None:
 @pytest.mark.parametrize(
     ("file", "text", "message"),
     [
-        (".python-version", "3.12", "three-component"),
+        (".python-version", "3.14", "three-component"),
         ("pyproject.toml", "[tool]\nuv = 1\n", "tool.uv table"),
         ("pyproject.toml", "[other]\nx = 1\n", "tool.uv table"),
         ("pyproject.toml", "[tool.uv]\nrequired-version = 1\n", "exact uv"),
@@ -220,7 +219,7 @@ def test_actual_runtime_accepts_an_owned_child_and_refuses_external_python(
 
 def test_real_interpreter_mismatch_is_detected(candidate: Path) -> None:
     """A declared patch version is checked against the actual running interpreter."""
-    (candidate / ".python-version").write_text("3.12.13\n", encoding="utf-8")
+    (candidate / ".python-version").write_text("3.14.10\n", encoding="utf-8")
     environment = _environment(candidate)
     passed, detail = _runtime(candidate, environment, "runtime")
     assert not passed
@@ -246,14 +245,11 @@ def test_real_resolver_mismatch_or_absence_is_detected(
     ) in detail
 
 
-def test_actual_script_entrypoint_uses_the_qualified_profile(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_actual_script_entrypoint_uses_the_qualified_profile() -> None:
     """The shipped command entry runs its real check with normal argument parsing."""
-    monkeypatch.setattr(sys, "argv", ["check_toolchain.py", "--check"])
-    with pytest.raises(SystemExit) as result:
-        runpy.run_path(str(REPO / "tools/check_toolchain.py"), run_name="__main__")
-    assert result.value.code == 0
+    command = [sys.executable, "tools/check_toolchain.py", "--check"]
+    result = run_command_gate("toolchain", command, REPO)
+    assert result.passed, result.detail
 
 
 def test_cli_refuses_missing_profile_without_creating_paths(tmp_path: Path) -> None:

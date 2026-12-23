@@ -10,7 +10,7 @@ SCPN Fusion Fission Hybrid Core — development profile
 
 # Development environment
 
-The development profile uses Python 3.12.16 and uv 0.13.13. The complete
+The development profile uses Python 3.14.11 and uv 0.13.13. The complete
 transitive graph is in `uv.lock`; build dependencies have exact versions and
 artifact hashes. `requirements-bootstrap.lock` contains the complete pinned
 pip/uv bootstrap graph. `requirements-dev.txt` lists the direct development
@@ -37,7 +37,7 @@ alias:
 ```
 
 Subsequent `make bootstrap` uses the qualified environment's installed uv.
-It checks the runtime before synchronizing an existing managed environment.
+It checks the runtime before synchronising an existing managed environment.
 `make venv` is an alias for this bootstrap; it never recreates the original
 `.venv` itself. The managed destination is `.venv/qualified`, with an explicit
 sibling profile record. Existing unregistered destinations, different runtime
@@ -70,11 +70,16 @@ make typecheck
 .venv/qualified/bin/python -m pytest -q tests/test_configuration.py
 make validate
 make docs
+make links
+make changelog
 make locks
 make build
 make installed-consumers
 make sbom
 ```
+
+`make versions VERSION=3.13.18` runs the tests of the package on another
+supported interpreter, in an environment of its own. Add `CAD=0` for 3.15.
 
 Run only the relevant test module locally. Full `make test` and full preflight
 remain hosted/pre-push qualification commands. Build outputs and lock exports
@@ -91,7 +96,7 @@ lock, and installs that exact wheel with the pinned pip and required SHA-256.
 It runs the consumer with `python -I` from an external working directory.
 Receipts under `build/installed-consumers/` include real import locations,
 artifact provenance, resource hashes, public analytic/geometry results and
-optional-backend behavior. These private local receipts are not SBOM uploads.
+optional-backend behaviour. These private local receipts are not SBOM uploads.
 Existing unmanaged consumer paths refuse rather than being adopted.
 
 The build uses `SOURCE_DATE_EPOCH`, defaulting to the current commit timestamp.
@@ -108,6 +113,13 @@ constitute a security verdict.
 The local hooks invoke `.venv/qualified/bin` tools, preserving the same strict
 source/type/coverage contracts. Install normal hooks through the qualified
 pre-commit executable when setting up a new clone; do not bypass them.
+
+## Documentation site
+
+`make links` builds the site in strict mode into `build/site` and checks every
+internal link and anchor; it needs lychee 0.24.2 on the search path.
+`make accessibility` checks every built page against WCAG 2.2 AA and needs
+Node.js 22 or newer and Chrome. The site is not deployed.
 
 ## Workflow language checker
 

@@ -164,18 +164,18 @@ def _kernel(source: Path, environment: Path) -> dict[str, object]:
     return {"kernel_path": str(location), "kernel_origin": origin}
 
 
-def _normalized(value: str) -> str:
-    """Normalize distribution names using the Python package identity contract."""
+def _normalised(value: str) -> str:
+    """Normalise distribution names using the Python package identity contract."""
     return re.sub(r"[-_.]+", "-", value).lower()
 
 
 def _versions(source: Path) -> dict[str, str]:
     """Require every installed distribution to retain its declared locked version."""
     lock = tomllib.loads((source / "uv.lock").read_text())
-    expected = {_normalized(p["name"]): p.get("version") for p in lock["package"]}
+    expected = {_normalised(p["name"]): p.get("version") for p in lock["package"]}
     actual = {}
     for distribution in importlib.metadata.distributions():
-        name = _normalized(distribution.metadata["Name"])
+        name = _normalised(distribution.metadata["Name"])
         _require(
             condition=name in expected,
             message="unlocked installed distribution: " + name,
@@ -314,8 +314,10 @@ def verify_installation(
 
     Parameters
     ----------
-    source, environment
-        Expected source inputs and actual independent installed environment.
+    source
+        Expected source inputs.
+    environment
+        Actual independent installed environment.
     wheel_sha256
         SHA-256 of the exact wheel installed, not a source-directory origin.
     profile
@@ -354,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        Zero only after provenance, resources and public behavior are exercised.
+        Zero only after provenance, resources and public behaviour are exercised.
     """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True)

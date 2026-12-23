@@ -1,0 +1,20 @@
+# SCPN Fusion Fission Hybrid Core
+
+> Governed device-family repository for the fusion-fission hybrid configuration within the SCPN Reactor Systems Research Group. Evidence maturity computational_prototype: a validated device configuration model, diagnostic and clock semantics aligned with the SCPN Phase Orchestrator observability catalogue, level-0 device physics (the published closed-form figures of merit of a hybrid: the thermal power it produces for the fusion power it consumes and the fission reactors its bred fuel supports), and tessellated and B-rep models of the radial build with a STEP export. All parameter sets are synthetic; no real machine is described, nothing here is a nuclear-safety, criticality-safety or licensing statement, and the claim inventory is empty.
+
+The rightsholder reserves text and data mining, including training and evaluation of machine learning models, under Article 4(3) of Directive (EU) 2019/790.
+
+## Documentation
+
+- [Overview](index.md): scope and current status
+- [Architecture](ARCHITECTURE.md)
+- [CONTROL adapter specification](CONTROL_ADAPTER_SPECIFICATION.md)
+- [Development environment](DEVELOPMENT.md)
+- [Device model contract](DEVICE_3D_MODEL_CONTRACT.md)
+- [Threat model](THREAT_MODEL.md)
+- [ADR 0001 — Repository boundary and ownership](adr/0001-repository-boundary.md)
+- [ADR 0002 — Device configuration model and evidence-maturity semantics](adr/0002-device-configuration-model.md)
+- [ADR 0003 — Diagnostic and clock semantics aligned with the SPO catalogue](adr/0003-diagnostic-clock-semantics.md)
+- [ADR 0004 — Signal inventories, frame transformations, and clock topology](adr/0004-signal-frame-clock-depth.md)
+- [ADR 0005 — Level-0 device physics as published figures of merit](adr/0005-level0-device-physics.md)
+- [ADR 0006 — Device 3D and CAD models of the radial build](adr/0006-device-3d-and-cad-models.md)

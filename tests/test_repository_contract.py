@@ -20,6 +20,7 @@ from manifest_io import load_json_object
 REPO = Path(__file__).resolve().parents[1]
 
 REQUIRED_PATHS = (
+    ".devcontainer/devcontainer.json",
     ".editorconfig",
     ".gitattributes",
     ".github/CODEOWNERS",
@@ -31,6 +32,7 @@ REQUIRED_PATHS = (
     ".github/ISSUE_TEMPLATE/feature_request.yml",
     ".gitignore",
     ".pre-commit-config.yaml",
+    ".vale.ini",
     ".zenodo.json",
     "ARCHITECTURE.md",
     "CHANGELOG.md",
@@ -45,14 +47,20 @@ REQUIRED_PATHS = (
     "README.md",
     "REUSE.toml",
     "ROADMAP.md",
+    "SECURITY-INSIGHTS.yml",
     "SECURITY.md",
     "SUPPORT.md",
     "VALIDATION.md",
+    "changelog.d/README.md",
+    "codemeta.json",
     "capability-inventory.json",
     "docs/ARCHITECTURE.md",
     "docs/CONTROL_ADAPTER_SPECIFICATION.md",
     "docs/THREAT_MODEL.md",
     "docs/adr/0001-repository-boundary.md",
+    "docs/index.md",
+    "docs/llms.txt",
+    "mkdocs.yml",
     "docs/DEVICE_3D_MODEL_CONTRACT.md",
     "pyproject.toml",
     "conftest.py",
@@ -138,7 +146,7 @@ BADGE = re.compile(r"\[!\[([^\]]+)\]\(([^)\s]+)\)\]\(([^)\s]+)\)")
 
 @pytest.mark.parametrize("relative", REQUIRED_PATHS)
 def test_required_path_exists_and_is_not_empty(relative: str) -> None:
-    """Every Tier-0 and reactor-standard surface exists with content."""
+    """Every required surface exists with content."""
     path = REPO / relative
     assert path.is_file(), relative
     assert path.stat().st_size > 0, relative
@@ -393,14 +401,17 @@ def test_compatibility_list_names_the_dev_group_versions() -> None:
     """``requirements-dev.txt`` lists exactly the ``dev`` dependency group's pins."""
     import tomllib
 
+    nested = {"include-group": "test"}
     text = (REPO / "requirements-dev.txt").read_text(encoding="utf-8")
     lines = [line for line in text.splitlines() if line and not line.startswith("#")]
     listed = {
         name: version for name, _, version in (line.partition("==") for line in lines)
     }
     project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
-    group = project["dependency-groups"]["dev"]
+    groups = project["dependency-groups"]
+    pins = [*groups["test"], *(item for item in groups["dev"] if item != nested)]
     declared = {
-        name: version for name, _, version in (item.partition("==") for item in group)
+        name: version for name, _, version in (item.partition("==") for item in pins)
     }
+    assert nested in groups["dev"]
     assert listed == declared

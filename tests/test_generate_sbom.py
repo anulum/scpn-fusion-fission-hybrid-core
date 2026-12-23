@@ -13,7 +13,7 @@ from __future__ import annotations
 import copy
 import importlib.metadata
 import json
-import runpy
+import re
 import shutil
 import sys
 import tomllib
@@ -23,6 +23,7 @@ from typing import Any
 import pytest
 
 from generate_sbom import main, project_metadata, validate_inventory
+from preflight import run_command_gate
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -33,6 +34,11 @@ def candidate(tmp_path: Path) -> Path:
     for name in ("pyproject.toml", "uv.lock"):
         shutil.copyfile(REPO / name, tmp_path / name)
     return tmp_path
+
+
+def canonical(name: str) -> str:
+    """Return a distribution name the way the package index compares names."""
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 @pytest.fixture(scope="module")
@@ -47,7 +53,11 @@ def inventory(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     assert value["metadata"]["component"]["version"] == importlib.metadata.version(
         "scpn-fusion-fission-hybrid-core"
     )
-    assert len(value["components"]) == 120
+    installed = {
+        canonical(distribution.metadata["Name"])
+        for distribution in importlib.metadata.distributions()
+    } - {"scpn-fusion-fission-hybrid-core"}
+    assert {canonical(row["name"]) for row in value["components"]} == installed
     assert value["metadata"]["component"]["type"] == "library"
     validate_inventory(REPO, output)
     return value
@@ -92,9 +102,7 @@ def test_invalid_root_metadata_refuses(
         project_metadata(candidate)
 
 
-def test_mismatched_actual_distribution_metadata_refuses(
-    candidate: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_mismatched_actual_distribution_metadata_refuses(candidate: Path) -> None:
     """A real malformed dist-info artifact cannot impersonate its declared name."""
     name = "scpn-sbom-test-identity"
     distribution = candidate / "scpn_sbom_test_identity-1.0.dist-info"
@@ -109,9 +117,15 @@ def test_mismatched_actual_distribution_metadata_refuses(
         text.replace('name = "scpn-fusion-fission-hybrid-core"', f'name = "{name}"'),
         encoding="utf-8",
     )
-    monkeypatch.syspath_prepend(str(candidate))
-    with pytest.raises(ValueError, match="installed project identity differs"):
-        project_metadata(candidate)
+    program = (
+        "import sys; from pathlib import Path; from generate_sbom import "
+        "project_metadata; project_metadata(Path(sys.argv[1]))"
+    )
+    path = f"PYTHONPATH={candidate}:{REPO / 'tools'}"
+    command = ["/usr/bin/env", path, sys.executable, "-c", program, str(candidate)]
+    result = run_command_gate("metadata", command, REPO)
+    assert not result.passed
+    assert "ValueError: installed project identity differs" in result.detail
 
 
 @pytest.mark.parametrize(
@@ -187,14 +201,12 @@ def test_real_collector_failure_never_reports_success(candidate: Path) -> None:
     )
 
 
-def test_actual_script_reports_missing_source(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_actual_script_reports_missing_source(tmp_path: Path) -> None:
     """The shipped entry point returns a failure for an actual missing profile."""
-    monkeypatch.setattr(sys, "argv", ["generate_sbom.py", "--root", str(tmp_path)])
-    with pytest.raises(SystemExit) as exc:
-        runpy.run_path(str(REPO / "tools/generate_sbom.py"), run_name="__main__")
-    assert exc.value.code == 1
+    command = [sys.executable, "tools/generate_sbom.py", "--root", str(tmp_path)]
+    result = run_command_gate("sbom", command, REPO)
+    assert not result.passed
+    assert "pyproject.toml" in result.detail
 
 
 @pytest.mark.parametrize("pin", ["0" * 40, "main"])

@@ -37,8 +37,10 @@ implementation, solver seam, federation) is added.
   therefore carry empty top-level permissions, per-job least privilege,
   pinned action commit objects, and bounded timeouts.
 - **Supply chain**: the hash-locked Python toolchain (`uv.lock` and
-  `requirements-bootstrap.lock`) and the pinned GitHub Actions are the only
-  third-party code paths.
+  `requirements-bootstrap.lock`), the integrity-locked accessibility checker
+  (`.github/web-checks/`), the link checker and the development container,
+  both pinned by digest, the pinned hook revisions and the pinned GitHub
+  Actions are the only third-party code paths.
 
 ## Misuse paths and mitigations
 
@@ -48,7 +50,7 @@ implementation, solver seam, federation) is added.
 | Adding a capability or claim without evidence | validator fails on non-empty `capabilities`/`claims` at `architecture_only` |
 | Re-pinning the SPO registry silently | validator fails on version/digest mismatch against the manifest's recorded values (and against the portfolio map when present) |
 | Treating review-only semantics or a Studio request as an actuator command | `spo_semantic_profile.actionable` is `false`; adapter specification defines no actuation verb; machine-protection statement is a required manifest field the validator enforces |
-| Workflow tampering towards write authority | scaffold contains no write-authority workflow; permissions are empty at top level; action references must be 40-hex commit objects (shared Tier-0 audit enforces) |
+| Workflow tampering towards write authority | scaffold contains no write-authority workflow; permissions are empty at top level; action references must be 40-hex commit objects (the workflow guard enforces this) |
 | Dependency substitution | exact version pins; dependabot updates land only through the full gate sequence |
 | Secret introduction | no secrets exist or are needed; security-audit workflow and review gates scan the diff |
 

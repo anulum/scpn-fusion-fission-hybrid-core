@@ -92,6 +92,12 @@ def test_complete_new_root_reaches_the_actual_strict_type_checker(
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
+        'include = ["src", "tools", "tests", "docs/assets", "conftest.py"]',
+        'include = ["src", "tools", "tests", "docs/assets", "conftest.py", "extra"]',
+    )
+    assert main(["--root", str(candidate)]) == 1
+    replace_profile(
+        candidate,
         'source = ["src", "tools", "docs/assets", "conftest"]',
         'source = ["src", "tools", "docs/assets", "conftest", "extra"]',
     )

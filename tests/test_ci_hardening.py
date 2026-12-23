@@ -18,6 +18,8 @@ A workflow that drops any of these fails here before it reaches CI.
 from __future__ import annotations
 
 import re
+import tomllib
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -129,3 +131,27 @@ def test_a_job_without_hardening_is_detected() -> None:
     """A job whose first step is not the hardening step fails the check."""
     steps = [{"uses": "actions/checkout@" + "0" * 40}]
     assert not HARDEN.match(steps[0].get("uses", ""))
+
+
+def test_conflict_markers_are_refused_outside_a_merge() -> None:
+    """The conflict hook is told to check always; its default skips every file."""
+    text = (REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    hooks = [hook for repo in yaml.safe_load(text)["repos"] for hook in repo["hooks"]]
+    (conflict,) = [hook for hook in hooks if hook["id"] == "check-merge-conflict"]
+    assert conflict["args"] == ["--assume-in-merge"]
+
+
+def test_the_other_interpreters_run_every_test_of_the_package() -> None:
+    """A test file that owns a package module cannot be left out of `make versions`."""
+    recipe = (REPO / "Makefile").read_text(encoding="utf-8").split("\nversions:\n")[1]
+    patterns = re.findall(r"tests/\S+\.py", recipe.split("\n\n")[0])
+    settings = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+    owners = settings["tool"]["source_scope"]["owners"]
+    owned = {
+        test
+        for module, tests in owners.items()
+        if module.startswith("src/")
+        for test in tests
+    }
+    assert owned
+    assert [t for t in sorted(owned) if not any(fnmatch(t, p) for p in patterns)] == []

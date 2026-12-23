@@ -24,8 +24,10 @@ for the direct commands below; Make uses that environment explicitly.
 | Source admission | `python3 tools/validate_source_scope.py` | actual Git candidates, maintained roots, exact production/test ownership, strict native profiles |
 | Lint | `ruff check .` | all maintained Python, including `conftest.py` and `docs/assets/` |
 | Format | `ruff format --check .` | same scope |
+| Docstrings | `pydoclint src tools tests docs/assets conftest.py` | every documented parameter agrees with its signature |
 | Typing | `mypy --strict` | zero errors; configured src/tools/tests/root/artwork scope |
-| Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included |
+| Second type checker | `basedpyright --pythonpath .venv/qualified/bin/python` | zero errors on the same files |
+| Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included; random order, warnings as errors |
 | Domain manifest | `python3 tools/validate_reactor_domain.py reactor-domain.json` | schema, registry version/digest, exact configuration set, capability inventory shape and ceiling rule, safety boundary |
 | Studio descriptor | `python3 tools/derive_studio_descriptor.py --check` | committed descriptor byte-identical to a fresh derivation |
 | Capability inventory | `python3 tools/generate_capability_inventory.py --check` | committed inventory byte-identical to a fresh generation |
@@ -33,7 +35,13 @@ for the direct commands below; Make uses that environment explicitly.
 | Workflow lint | `actionlint` | all files under `.github/workflows/` |
 | Workflow modularity | `python3 tools/audit_workflows.py` | distributed workflow inventory: single ownership per job, coordinator/gate contract, action pinning, size ceilings |
 | Documentation | `python3 tools/preflight.py --only docs` | UTF-8 readability and relative-link integrity of every Markdown file |
+| Documentation site | `mkdocs build --strict --clean` | every page of `docs/` builds without a warning |
+| Site links | `lychee --offline --include-fragments` | every internal link and anchor of the built site |
+| Change fragments | `towncrier build --draft --version check` | every fragment in `changelog.d/` renders |
 | Orchestrated | `python3 tools/preflight.py` | fail-closed run of all gates above |
+
+`make accessibility` checks every built page against WCAG 2.2 AA with axe. It
+needs Node.js and Chrome and is not part of the preflight; `docs.yml` runs it.
 
 `make sbom` additionally generates the installed environment inventory, validates
 its CycloneDX schema and compares every component/version with `uv.lock`. The
@@ -80,9 +88,10 @@ duplicate direct executions. Scorecard retains its standalone assessment.
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
 | `security-audit.yml` | secrets, dependency, licence, and workflow policy |
-| `docs.yml` | strict documentation and link validation, no deployment |
+| `docs.yml` | documentation site, links, accessibility and change fragments, no deployment |
 | `sbom.yml` | reproducible dependency inventory, no release |
 | `scorecard.yml` | read-only supply-chain analysis |
+| `dependency-review.yml` | dependency changes of pull requests |
 
 Manual category runs keep their existing workflow names. A manual run of
 `ci.yml` exercises the complete required graph. These definitions do not

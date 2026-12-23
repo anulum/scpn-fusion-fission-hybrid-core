@@ -50,7 +50,8 @@
       "kind": "reusable",
       "category": 4,
       "jobs": [
-        "run"
+        "run",
+        "versions"
       ],
       "owner": "unit, component and scientific quality"
     },
@@ -124,7 +125,7 @@
       "jobs": [
         "validate"
       ],
-      "owner": "documentation and link validation",
+      "owner": "documentation site, links, accessibility and change fragments",
       "triggers": [
         "workflow_call",
         "workflow_dispatch"

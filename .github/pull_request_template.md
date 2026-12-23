@@ -24,10 +24,11 @@ SCPN Fusion Fission Hybrid Core — pull request template
 
 - [ ] `make lint` passes
 - [ ] `make typecheck` passes
-- [ ] `make test` passes (100 % statement and branch coverage on `tools/`)
+- [ ] `make test` passes (100 % statement and branch coverage of every maintained module)
 - [ ] `make validate` passes (manifest, descriptor, inventory)
 - [ ] `reuse lint` and `actionlint` pass
-- [ ] Documentation updated in the same change where behaviour changed
+- [ ] `make links` and `make changelog` pass
+- [ ] Documentation and a change fragment updated where behaviour changed
 
 ## Notes for the reviewer
 

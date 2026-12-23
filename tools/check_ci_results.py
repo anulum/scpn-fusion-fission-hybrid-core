@@ -66,7 +66,7 @@ def load_inventory(root: Path) -> Inventory:
 
     Parameters
     ----------
-    root : Path
+    root
         Repository containing ``.github/workflow-inventory.json``.
 
     Returns
@@ -108,9 +108,9 @@ def require_success(payload: str, root: Path) -> None:
 
     Parameters
     ----------
-    payload : str
+    payload
         JSON from GitHub's ``toJSON(needs)`` context, passed as environment data.
-    root : Path
+    root
         Repository owning the versioned required-job roster.
 
     Raises
@@ -139,7 +139,7 @@ def main(root: Path) -> int:
 
     Parameters
     ----------
-    root : Path
+    root
         Repository root supplied by the shipped script entry point.
 
     Returns

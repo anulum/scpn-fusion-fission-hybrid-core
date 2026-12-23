@@ -30,9 +30,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
-MAP_RELATIVE_TO_MONOREPO: Final = Path(
-    "agentic-shared/configs/scpn_reactor_family_repository_map.json"
-)
+MAP_PATTERN: Final = "*/configs/scpn_reactor_family_repository_map.json"
 MARKDOWN_LINK: Final = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 EXTERNAL_TARGET: Final = re.compile(r"^(https?:|mailto:|#)")
 SKIPPED_DIRECTORIES: Final = frozenset({".git", ".venv", "__pycache__"})
@@ -181,8 +179,7 @@ def monorepo_map_path(root: Path) -> Path | None:
         ``None`` when no ancestor carries it.
     """
     for parent in root.resolve().parents:
-        candidate = parent / MAP_RELATIVE_TO_MONOREPO
-        if candidate.is_file():
+        for candidate in sorted(parent.glob(MAP_PATTERN)):
             return candidate
     return None
 
@@ -214,6 +211,21 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
         ("ruff-format", [str(bin_dir / "ruff"), "format", "--check", "."]),
         ("mypy", [str(bin_dir / "mypy"), "--strict"]),
         (
+            "basedpyright",
+            [str(bin_dir / "basedpyright"), "--pythonpath", python],
+        ),
+        (
+            "pydoclint",
+            [
+                str(bin_dir / "pydoclint"),
+                "src",
+                "tools",
+                "tests",
+                "docs/assets",
+                "conftest.py",
+            ],
+        ),
+        (
             "tests",
             [
                 str(bin_dir / "pytest"),
@@ -233,6 +245,23 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
         ("actionlint", [str(bin_dir / "actionlint")]),
         ("workflows", [python, "tools/audit_workflows.py"]),
         ("docs", None),
+        ("site", [str(bin_dir / "mkdocs"), "build", "--strict", "--clean"]),
+        (
+            "links",
+            [
+                "lychee",
+                "--offline",
+                "--include-fragments",
+                "--no-progress",
+                "--root-dir",
+                str(root / "build" / "site"),
+                "build/site",
+            ],
+        ),
+        (
+            "changelog",
+            [str(bin_dir / "towncrier"), "build", "--draft", "--version", "check"],
+        ),
     ]
 
 
