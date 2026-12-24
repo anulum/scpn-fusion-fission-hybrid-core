@@ -16,7 +16,7 @@ UV_VERSION := 0.14.0
 CAD ?= 1
 UV_EXTRAS := $(if $(filter 1,$(CAD)),--all-extras,)
 GO ?= go
-GO_VERSION := 1.27.3
+GO_VERSION := 1.27.5
 ACTIONLINT ?= $(BIN_DIR)/actionlint
 ACTIONLINT_VERSION := 1.7.12
 SOURCE_DATE_EPOCH ?= $(shell git log -1 --format=%ct)

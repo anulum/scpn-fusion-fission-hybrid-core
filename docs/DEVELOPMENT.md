@@ -123,7 +123,7 @@ Node.js 22 or newer and Chrome. The site is not deployed.
 
 ## Workflow language checker
 
-The native checker profile uses Go 1.27.3 for linux/amd64 and Actionlint 1.7.12.
+The native checker profile uses Go 1.27.5 for linux/amd64 and Actionlint 1.7.12.
 With that compiler installed:
 
 ```bash
