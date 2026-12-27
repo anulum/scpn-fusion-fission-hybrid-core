@@ -42,7 +42,7 @@ from scpn_fusion_fission_hybrid_core.plan_envelope import (
 )
 
 FIXTURE = Path(__file__).parent / "data" / "plan_envelope_fixture.json"
-FIXTURE_SHA256 = "71b4c203a052710cab63a00d90a985468288775c2b014a292be5db7cc7756893"
+FIXTURE_SHA256 = "96131ce1061a1f70e051690a30e36710ca6275c391c15f5ee5b6903c0e7ac159"
 
 
 def fixture_document() -> dict[str, Any]:

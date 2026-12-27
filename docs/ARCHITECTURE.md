@@ -155,6 +155,9 @@ for focused local checks and exhaustive hosted qualification.
 - The CONTROL adapter contract is specification-only at `0.1.0-spec`.
 - SPO binding is fixed to reactor registry `1.0.0`, digest
   `786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090`.
+  `spo_registry.source_path` is the path of the registry in its repository,
+  <https://github.com/anulum/scpn-phase-orchestrator>; the digest is the one
+  of the canonical registry record, not of the file.
 - The package and manifest retain their exact shared-kernel commit and
   inventory pin. A new library version requires its own consumer evidence;
   this architecture description changes neither dependency nor registry.
