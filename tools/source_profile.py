@@ -16,7 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-RUFF_PROFILE_SHA256 = "e74568fb153431b0d2e036623a7699d03471e3196a01d3175cfe9d7cc382dbe6"
+RUFF_PROFILE_SHA256 = "bba786a2cf9d0f419f0555b3fb030222dc0b2999e311c442a682b805ca302e79"
 # The examples in the docstrings of the package and in the tutorials are tests too.
 EXAMPLE_ROOTS = (PurePosixPath("src"), PurePosixPath("docs/tutorials"))
 PYTEST_OPTIONS = (
@@ -150,13 +150,13 @@ def _quality(tool: dict[str, object], profile: SourceProfile) -> None:
         "python_version": "3.13",
         "warn_unreachable": True,
         "pretty": True,
-        "mypy_path": ["tools", "src"],
+        "mypy_path": ["tools", "src", "fuzz"],
     }:
         raise ValueError("mypy: strict complete maintained scope required")
     second = _table(tool.get("basedpyright"), "basedpyright")
     included = _paths(second.pop("include", None), "basedpyright.include")
     if set(included) != set(files) or second != {
-        "extraPaths": ["tools", "src"],
+        "extraPaths": ["tools", "src", "fuzz"],
         "pythonVersion": "3.13",
         "typeCheckingMode": "standard",
     }:

@@ -52,6 +52,7 @@ implementation, solver seam, federation) is added.
 | Treating review-only semantics or a Studio request as an actuator command | `spo_semantic_profile.actionable` is `false`; adapter specification defines no actuation verb; machine-protection statement is a required manifest field the validator enforces |
 | Workflow tampering towards write authority | scaffold contains no write-authority workflow; permissions are empty at top level; action references must be 40-hex commit objects (the workflow guard enforces this) |
 | Dependency substitution | exact version pins; dependabot updates land only through the full gate sequence |
+| Malformed or ambiguous document fed to a public parser | strict UTF-8 JSON; NaN and infinity literals, duplicate members, bytes in a second spelling and nesting deeper than the decoder can follow are refused by all three parsers with the error type of the package; property tests and a coverage-guided fuzzer look for a document that breaks this |
 | Secret introduction | no secrets exist or are needed; security-audit workflow and review gates scan the diff |
 
 ## Fail-closed behaviour

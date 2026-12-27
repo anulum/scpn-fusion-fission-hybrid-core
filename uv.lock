@@ -128,6 +128,15 @@ wheels = [
 ]
 
 [[package]]
+name = "atheris"
+version = "3.1.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4e/18/e19718c384fd7d801d0da7485407daef9af6194b6d8c8818175bec5efec6/atheris-3.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:f8a9f51ce8369026e8eb7b7174835e8c4c85a1a6db5d9add36c15100779d2a39", size = 36800563, upload-time = "2026-06-17T00:04:04.559Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/ff/ae7a5bfe99033e510bea4ed09934e636d93777317a48147369bc0dc2b71f/atheris-3.1.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:315a0b5c819852b1ffe1ca72efc389c7724881f2c33e4aacb8c6bcec49bd5011", size = 36772569, upload-time = "2026-06-17T00:04:07.702Z" },
+]
+
+[[package]]
 name = "attrs"
 version = "26.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1990,8 +1999,12 @@ dev = [
     { name = "ruff" },
     { name = "towncrier" },
     { name = "typeguard" },
+    { name = "types-atheris" },
     { name = "types-pyyaml" },
     { name = "vulture" },
+]
+fuzz = [
+    { name = "atheris", marker = "(python_full_version < '3.15' or python_full_version >= '3.17') and platform_machine == 'x86_64'" },
 ]
 test = [
     { name = "coverage" },
@@ -2044,9 +2057,11 @@ dev = [
     { name = "ruff", specifier = "==0.17.8" },
     { name = "towncrier", specifier = "==26.9.0" },
     { name = "typeguard", specifier = "==4.7.0" },
+    { name = "types-atheris", specifier = "==3.1.0.20261119" },
     { name = "types-pyyaml", specifier = "==6.0.12.20261226" },
     { name = "vulture", specifier = "==2.16" },
 ]
+fuzz = [{ name = "atheris", marker = "python_full_version < '3.15' and platform_machine == 'x86_64'", specifier = "==3.1.0" }]
 test = [
     { name = "coverage", specifier = "==7.18.0" },
     { name = "hypothesis", specifier = "==6.179.0" },
@@ -2260,6 +2275,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ae/ca/e9b1db4efec88d2d1ee8f0f6ba6319cec0ae1194762b6909c9cd7abcfafa/typeguard-4.7.0.tar.gz", hash = "sha256:060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c", size = 88483, upload-time = "2026-12-06T16:49:27.502Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d3/1e/c766744774d5cdf7733f183b52941ca80e201e9f523900aceb00d832bdb1/typeguard-4.7.0-py3-none-any.whl", hash = "sha256:18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674", size = 38022, upload-time = "2026-12-06T16:49:26.062Z" },
+]
+
+[[package]]
+name = "types-atheris"
+version = "3.1.0.20261119"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/bb/46/81ceb163c8cc283fa5bc9569e438ed82c340b12c11adccfb5a7549be433a/types_atheris-3.1.0.20261119.tar.gz", hash = "sha256:7de40ccce1c8f58aa15615356e4c24f7e8e0b6db65c607c67fbe2e4fb3d8af26", size = 9352, upload-time = "2026-11-19T09:36:12.259Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b0/0d/b727672941fa18ed46d648676139386b0b175b558bb6f85f321680ac8587/types_atheris-3.1.0.20261119-py3-none-any.whl", hash = "sha256:5ca523a7e61511ef49bd67e4f54d7c635e33f547b3d91bf7dda974448b07421f", size = 10743, upload-time = "2026-11-19T09:36:11.364Z" },
 ]
 
 [[package]]

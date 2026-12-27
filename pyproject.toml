@@ -163,6 +163,12 @@ max-statements = 54
 # resolved to a commit id first (scope of S603)
 "tools/check_api_changes.py" = ["S603"]
 "tests/test_check_api_changes.py" = ["S603"]
+# the fuzzer's changes must repeat from their seed; they protect nothing (scope
+# of S311)
+"fuzz/documents.py" = ["S311"]
+# its test starts the fuzzer with the test's own interpreter and a fixed vector
+# (scope of S603)
+"tests/test_fuzz_documents.py" = ["S603"]
 # Source inventory invokes fixed /usr/bin/git argument vectors without a shell.
 "tools/source_inventory.py" = ["S603"]
 # Integration tests execute fixed native-tool vectors in their own candidates.
@@ -192,23 +198,25 @@ known-first-party = [
     "source_profile",
     "source_inventory",
     "validate_source_scope",
+    "documents",
+    "fuzz_documents",
     "observability_fixtures",
     "physics_fixtures",
     "geometry_fixtures",
 ]
 
 [tool.mypy]
-files = ["src", "tools", "tests", "conftest.py", "docs/assets"]
+files = ["src", "tools", "fuzz", "tests", "conftest.py", "docs/assets"]
 strict = true
 python_version = "3.13"
 warn_unreachable = true
 pretty = true
-mypy_path = ["tools", "src"]
+mypy_path = ["tools", "src", "fuzz"]
 
 # The second type checker beside mypy, on the same files.
 [tool.basedpyright]
-include = ["src", "tools", "tests", "docs/assets", "conftest.py"]
-extraPaths = ["tools", "src"]
+include = ["src", "tools", "fuzz", "tests", "docs/assets", "conftest.py"]
+extraPaths = ["tools", "src", "fuzz"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
 
@@ -309,7 +317,7 @@ skips = ["B404", "B603"]
 
 # A report for a review: VALIDATION.md records the decision on every finding.
 [tool.vulture]
-paths = ["src", "tools", "docs/assets"]
+paths = ["src", "tools", "fuzz", "docs/assets"]
 min_confidence = 60
 
 # Docstrings agree with their signatures. The types stay in the annotations
@@ -333,7 +341,7 @@ filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true
-source = ["src", "tools", "docs/assets", "conftest"]
+source = ["src", "tools", "fuzz", "docs/assets", "conftest"]
 patch = ["subprocess"]
 data_file = "build/coverage/.coverage"
 
@@ -379,12 +387,14 @@ name = "Security"
 showcontent = true
 
 [tool.source_scope]
-production_roots = ["src", "tools", "docs/assets"]
+production_roots = ["src", "tools", "fuzz", "docs/assets"]
 test_roots = ["tests"]
 
 [tool.source_scope.owners]
 "conftest.py" = ["tests/test_conftest.py"]
 "docs/assets/generate_header.py" = ["tests/test_generate_header.py"]
+"fuzz/documents.py" = ["tests/test_fuzz_documents.py"]
+"fuzz/fuzz_documents.py" = ["tests/test_fuzz_documents.py"]
 "src/scpn_fusion_fission_hybrid_core/__init__.py" = ["tests/test_repository_contract.py"]
 "src/scpn_fusion_fission_hybrid_core/configuration.py" = ["tests/test_configuration.py"]
 "src/scpn_fusion_fission_hybrid_core/errors.py" = ["tests/test_configuration.py"]
@@ -431,6 +441,7 @@ dev = [
     "reuse==6.3.0",
     "PyYAML==6.0.5",
     "types-PyYAML==6.0.12.20261226",
+    "types-atheris==3.1.0.20261119",
     "basedpyright==1.40.3",
     "pydoclint==0.12.1",
     "mkdocs==1.6.1",
@@ -445,6 +456,9 @@ dev = [
     "griffelib==2.5.0",
     "typeguard==4.7.0",
 ]
+# The fuzzer has files for CPython up to 3.14 on Linux x86-64 only; the development
+# profile is such a system.
+fuzz = ["atheris==3.1.0; python_version < '3.15' and platform_machine == 'x86_64'"]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.4", "poetry-core==2.5.0"]
 ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.14.0"]
 

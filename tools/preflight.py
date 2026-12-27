@@ -248,6 +248,7 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
                 str(bin_dir / "pydoclint"),
                 "src",
                 "tools",
+                "fuzz",
                 "tests",
                 "docs/assets",
                 "conftest.py",

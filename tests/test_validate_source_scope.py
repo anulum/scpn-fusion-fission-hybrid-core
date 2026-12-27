@@ -80,32 +80,34 @@ def test_complete_new_root_reaches_the_actual_strict_type_checker(
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
-        'production_roots = ["src", "tools", "docs/assets"]',
-        'production_roots = ["src", "tools", "docs/assets", "extra"]',
+        'production_roots = ["src", "tools", "fuzz", "docs/assets"]',
+        'production_roots = ["src", "tools", "fuzz", "docs/assets", "extra"]',
     )
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
-        'files = ["src", "tools", "tests", "conftest.py", "docs/assets"]',
-        'files = ["src", "tools", "tests", "conftest.py", "docs/assets", "extra"]',
+        'files = ["src", "tools", "fuzz", "tests", "conftest.py", "docs/assets"]',
+        'files = ["src", "tools", "fuzz", "tests", "conftest.py", "docs/assets", '
+        '"extra"]',
     )
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
-        'include = ["src", "tools", "tests", "docs/assets", "conftest.py"]',
-        'include = ["src", "tools", "tests", "docs/assets", "conftest.py", "extra"]',
+        'include = ["src", "tools", "fuzz", "tests", "docs/assets", "conftest.py"]',
+        'include = ["src", "tools", "fuzz", "tests", "docs/assets", "conftest.py", '
+        '"extra"]',
     )
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
-        'source = ["src", "tools", "docs/assets", "conftest"]',
-        'source = ["src", "tools", "docs/assets", "conftest", "extra"]',
+        'source = ["src", "tools", "fuzz", "docs/assets", "conftest"]',
+        'source = ["src", "tools", "fuzz", "docs/assets", "conftest", "extra"]',
     )
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
-        '\npaths = ["src", "tools", "docs/assets"]',
-        '\npaths = ["src", "tools", "docs/assets", "extra"]',
+        '\npaths = ["src", "tools", "fuzz", "docs/assets"]',
+        '\npaths = ["src", "tools", "fuzz", "docs/assets", "extra"]',
     )
     replace_profile(
         candidate,

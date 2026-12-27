@@ -30,7 +30,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 .DEFAULT_GOAL := scope
 
-.PHONY: venv bootstrap toolchain locks scope lint dead-code typecheck test validate docs site links accessibility changelog build installed-consumers versions sbom preflight workflow-tools workflows
+.PHONY: venv bootstrap toolchain locks scope lint dead-code typecheck test fuzz validate docs site links accessibility changelog build installed-consumers versions sbom preflight workflow-tools workflows
 
 venv: bootstrap
 
@@ -65,7 +65,7 @@ scope:
 lint: scope
 	"$(PYTHON)" -m ruff check .
 	"$(PYTHON)" -m ruff format --check .
-	"$(BIN_DIR)"/pydoclint src tools tests docs/assets conftest.py
+	"$(BIN_DIR)"/pydoclint src tools fuzz tests docs/assets conftest.py
 	"$(BIN_DIR)"/bandit -q -c pyproject.toml -r src tools docs/assets
 	env PYTHONPATH=src "$(BIN_DIR)"/lint-imports --no-cache --no-logo
 	"$(BIN_DIR)"/deptry src
@@ -81,6 +81,17 @@ typecheck: scope
 test: scope
 	"$(PYTHON)" -m pytest -q --cov --cov-branch --cov-fail-under=100
 	"$(PYTHON)" -m pytest -q --typeguard-packages=scpn_fusion_fission_hybrid_core --typeguard-collection-check-strategy=ALL_ITEMS
+
+# Changed documents for the public parsers; inputs that reach new code stay in build/fuzz.
+SECONDS_TO_RUN ?= 60
+
+fuzz:
+	mkdir -p build/fuzz/found
+	cd build/fuzz && PYTHONPATH="$(CURDIR)/src" "$(abspath $(PYTHON))" "$(CURDIR)/fuzz/fuzz_documents.py" -max_total_time=$(SECONDS_TO_RUN) -timeout=300 \
+	    found "$(CURDIR)/fuzz/seeds" 2>&1 | tee fuzz.log
+	# A minute reaches about 570 points, the seeds alone 449. A fuzzer that no longer
+	# gets behind the first checks ends without an error as well.
+	awk '$$2 == "DONE" && $$4 >= 520 { reached = 1 } END { exit !reached }' build/fuzz/fuzz.log
 
 # The package on another supported interpreter; the tools stay on the exact profile.
 versions:

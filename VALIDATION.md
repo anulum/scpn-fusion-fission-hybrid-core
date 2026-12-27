@@ -24,11 +24,11 @@ for the direct commands below; Make uses that environment explicitly.
 | Source admission | `python3 tools/validate_source_scope.py` | actual Git candidates, maintained roots, exact production/test ownership, strict native profiles |
 | Lint | `ruff check .` | all maintained Python, including `conftest.py` and `docs/assets/` |
 | Format | `ruff format --check .` | same scope |
-| Docstrings | `pydoclint src tools tests docs/assets conftest.py` | every documented parameter agrees with its signature |
-| Security rules | `bandit -q -c pyproject.toml -r src tools docs/assets` | every rule except the two that report each use of `subprocess` with a fixed argument vector |
+| Docstrings | `pydoclint src tools fuzz tests docs/assets conftest.py` | every documented parameter agrees with its signature |
+| Security rules | `bandit -q -c pyproject.toml -r src tools docs/assets` | every rule except the two that report each use of `subprocess` with a fixed argument vector; `fuzz/` is left to the security rules of ruff, because its repeatable random numbers protect nothing |
 | Import contracts | `env PYTHONPATH=src lint-imports --no-cache --no-logo` | layers of the package, of its physics and of its geometry; no direct import of a CAD back-end or of a neighbouring repository |
 | Declared dependencies | `deptry src` | every import is declared and every declared dependency is used |
-| Typing | `mypy --strict` | zero errors; configured src/tools/tests/root/artwork scope |
+| Typing | `mypy --strict` | zero errors; configured src/tools/fuzz/tests/root/artwork scope |
 | Second type checker | `basedpyright --pythonpath .venv/qualified/bin/python` | zero errors on the same files |
 | Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included; random order, warnings as errors; the examples of the docstrings and of `docs/tutorials/` run with them |
 | Runtime types | `pytest -q --typeguard-packages=scpn_fusion_fission_hybrid_core --typeguard-collection-check-strategy=ALL_ITEMS` | every annotation of the package holds in the tests |
@@ -63,7 +63,7 @@ real B-rep and STEP evidence. Both exercise public analytic and geometry APIs.
 ### Dead-code review
 
 `make dead-code` and the static-analysis workflow print the report of vulture
-over `src/`, `tools/` and `docs/assets/`. It is read by a person: a finding is
+over `src/`, `tools/`, `fuzz/` and `docs/assets/`. It is read by a person: a finding is
 wired, or kept with its reason, and nothing is removed automatically. The
 review of 2026-12-27 decided on these findings:
 
@@ -111,6 +111,7 @@ from the committed lock and the second from a resolution of that run alone.
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
 | `compatibility.yml` | tests of the package on Linux ARM64 and on the coming CPython |
 | `canary.yml` | weekly tests of the package with the dependencies resolved to their lowest and newest versions |
+| `fuzz.yml` | changed documents fed to the three public parsers for a minute, and for half an hour every week |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
 | `security-audit.yml` | secrets, dependency, licence, and workflow policy |
@@ -132,7 +133,7 @@ Make runs admission before lint, typing or tests. A failing gate stays a
 failure; missing Git, tools or files never imply successful validation.
 
 `[tool.source_scope]` in `pyproject.toml` binds the actual `src/`,
-`tools/` and `docs/assets/` production roots, singleton `conftest.py`,
+`tools/`, `fuzz/` and `docs/assets/` production roots, singleton `conftest.py`,
 test roots and each production module's dedicated tests. Existing flat test
 names and multiple dedicated observability tests are retained. Test ownership
 binds responsibility; execution, assertions and coverage are checked separately.

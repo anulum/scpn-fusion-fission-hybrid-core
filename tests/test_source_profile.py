@@ -24,7 +24,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def candidate(tmp_path: Path) -> Path:
     """Copy actual maintained source into an isolated candidate Git tree."""
-    for name in ("src", "tools", "tests", "docs/assets", "docs/tutorials"):
+    for name in ("src", "tools", "fuzz", "tests", "docs/assets", "docs/tutorials"):
         shutil.copytree(
             REPOSITORY / name,
             tmp_path / name,
@@ -70,9 +70,14 @@ def replace_profile(root: Path, old: str, new: str) -> None:
 
 
 def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) -> None:
-    """Package, tooling, root support and artwork all have real test owners."""
+    """Package, tooling, fuzzer, root support and artwork have real test owners."""
     profile = read_profile(candidate)
-    assert {str(p) for p in profile.production_roots} == {"src", "tools", "docs/assets"}
+    assert {str(p) for p in profile.production_roots} == {
+        "src",
+        "tools",
+        "fuzz",
+        "docs/assets",
+    }
     assert tuple(str(p) for p in profile.test_roots) == ("tests",)
     assert "conftest.py" in profile.owners
     assert "docs/assets/generate_header.py" in profile.owners
@@ -88,7 +93,10 @@ def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) 
     ("old", "new"),
     [
         ("[tool.source_scope]", "[other]"),
-        ('production_roots = ["src", "tools", "docs/assets"]', "production_roots = []"),
+        (
+            'production_roots = ["src", "tools", "fuzz", "docs/assets"]',
+            "production_roots = []",
+        ),
         ('test_roots = ["tests"]', 'test_roots = "tests"'),
         ('test_roots = ["tests"]', "test_roots = [1]"),
         ('test_roots = ["tests"]', 'test_roots = ["tests", "tests"]'),
@@ -125,7 +133,7 @@ def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) 
         ("[tool.bandit]", "[other.bandit]"),
         ('skips = ["B404", "B603"]', 'skips = ["B404", "B603", "B607"]'),
         ("[tool.vulture]", "[other.vulture]"),
-        ('\npaths = ["src", "tools", "docs/assets"]', '\npaths = ["src"]'),
+        ('\npaths = ["src", "tools", "fuzz", "docs/assets"]', '\npaths = ["src"]'),
         ("min_confidence = 60", "min_confidence = 100"),
         ("[tool.mypy]", "[other.mypy]"),
         ("strict = true", "strict = false"),
@@ -134,7 +142,7 @@ def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) 
         ("[tool.basedpyright]", "[other.basedpyright]"),
         ('typeCheckingMode = "standard"', 'typeCheckingMode = "off"'),
         (
-            'include = ["src", "tools", "tests", "docs/assets", "conftest.py"]',
+            'include = ["src", "tools", "fuzz", "tests", "docs/assets", "conftest.py"]',
             'include = ["src"]',
         ),
         ("[tool.pytest.ini_options]", "[other.pytest.ini_options]"),
@@ -145,7 +153,10 @@ def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) 
         (" --doctest-modules", ""),
         (" --doctest-glob=docs/tutorials/*.md", ""),
         ("[tool.coverage.run]", "[other.coverage.run]"),
-        ('source = ["src", "tools", "docs/assets", "conftest"]', 'source = ["tools"]'),
+        (
+            'source = ["src", "tools", "fuzz", "docs/assets", "conftest"]',
+            'source = ["tools"]',
+        ),
         ("branch = true", "branch = false"),
         ('patch = ["subprocess"]', "patch = []"),
         ("[tool.coverage.report]", "[other.coverage.report]"),

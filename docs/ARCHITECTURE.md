@@ -134,10 +134,11 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
 | `docs/THREAT_MODEL.md` | assets, trust boundaries, misuse paths |
 | `docs/adr/0001-repository-boundary.md` | boundary decision record |
 | `tools/` | validators, derivation tools, preflight orchestrator |
-| `tests/` | dedicated package, tooling, root test-support and artwork tests; measured acceptance belongs to each run |
+| `fuzz/` | fuzzer of the public parsers and one valid document for each |
+| `tests/` | dedicated package, tooling, fuzzer, root test-support and artwork tests; measured acceptance belongs to each run |
 | `.github/workflows/` | read-only CI definitions (no publication) |
 
-`pyproject.toml` enrols `src`, `tools`, `docs/assets` and root `conftest.py`
+`pyproject.toml` enrols `src`, `tools`, `fuzz`, `docs/assets` and root `conftest.py`
 in the maintained source/test/type/coverage contracts. Make, the source-admission
 hook and both reusable correctness categories use the owning source guard.
 The CAD extra is optional; its installed/back-end evidence remains separate
