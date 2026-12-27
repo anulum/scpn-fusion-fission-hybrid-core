@@ -16,7 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-RUFF_PROFILE_SHA256 = "1d93d99ec2fad91b31bc2ad8b7222404ffdd7db6fbb9be487530d01fe98ede51"
+RUFF_PROFILE_SHA256 = "e74568fb153431b0d2e036623a7699d03471e3196a01d3175cfe9d7cc382dbe6"
 # The examples in the docstrings of the package and in the tutorials are tests too.
 EXAMPLE_ROOTS = (PurePosixPath("src"), PurePosixPath("docs/tutorials"))
 PYTEST_OPTIONS = (

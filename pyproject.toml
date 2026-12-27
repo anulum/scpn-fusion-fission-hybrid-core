@@ -148,6 +148,8 @@ max-statements = 54
 # vector resolved through shutil.which, without a shell or untrusted input
 # (scope of S603)
 "tests/test_file_ownership.py" = ["S603"]
+# the test of names lists the tracked files in the same way (scope of S603)
+"tests/test_installable_names.py" = ["S603"]
 # a parametrised test receives its boolean case from pytest, which supplies
 # every parameter by name, so the signature cannot be keyword-only and the
 # boolean is the case under test rather than a flag a caller might confuse
@@ -428,7 +430,7 @@ dev = [
     { include-group = "test" },
     "reuse==6.3.0",
     "PyYAML==6.0.5",
-    "types-PyYAML==6.0.12.20261223",
+    "types-PyYAML==6.0.12.20261226",
     "basedpyright==1.40.3",
     "pydoclint==0.12.1",
     "mkdocs==1.6.1",
