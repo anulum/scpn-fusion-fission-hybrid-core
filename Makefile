@@ -80,18 +80,21 @@ typecheck: scope
 
 test: scope
 	"$(PYTHON)" -m pytest -q --cov --cov-branch --cov-fail-under=100
+	"$(PYTHON)" -m pytest -q --typeguard-packages=scpn_fusion_fission_hybrid_core --typeguard-collection-check-strategy=ALL_ITEMS
 
 # The package on another supported interpreter; the tools stay on the exact profile.
 versions:
 	UV_PROJECT_ENVIRONMENT="$(abspath .venv/versions)" "$(UV)" sync --locked --python "$(VERSION)" --no-default-groups --group test $(UV_EXTRAS) --no-editable
 	.venv/versions/bin/python -m pytest -q $(if $(filter 1,$(CAD)),,--deselect tests/test_geometry_cad.py) \
 	    tests/test_configuration.py tests/test_geometry_*.py tests/test_observability_*.py tests/test_parameters.py \
-	    tests/test_parser_properties.py tests/test_physics_*.py tests/test_plan_envelope.py tests/test_repository_contract.py
+	    tests/test_parser_properties.py tests/test_physics_*.py tests/test_plan_envelope.py tests/test_repository_contract.py \
+	    src docs/tutorials
 
 validate:
 	"$(PYTHON)" tools/validate_reactor_domain.py reactor-domain.json
 	"$(PYTHON)" tools/derive_studio_descriptor.py --check
 	"$(PYTHON)" tools/generate_capability_inventory.py --check
+	"$(PYTHON)" tools/check_api_changes.py
 
 docs:
 	"$(PYTHON)" tools/preflight.py --only docs

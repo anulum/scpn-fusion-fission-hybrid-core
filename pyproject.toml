@@ -156,6 +156,11 @@ max-statements = 54
 # preflight executes fixed argument vectors of repository gates without a
 # shell and without untrusted input (scope of S603)
 "tools/preflight.py" = ["S603"]
+# the API check reads one git revision with fixed argument vectors, and its test
+# starts git and the tool in the same way, without a shell; the revision is
+# resolved to a commit id first (scope of S603)
+"tools/check_api_changes.py" = ["S603"]
+"tests/test_check_api_changes.py" = ["S603"]
 # Source inventory invokes fixed /usr/bin/git argument vectors without a shell.
 "tools/source_inventory.py" = ["S603"]
 # Integration tests execute fixed native-tool vectors in their own candidates.
@@ -171,6 +176,7 @@ convention = "numpy"
 [tool.ruff.lint.isort]
 known-first-party = [
     "scpn_fusion_fission_hybrid_core",
+    "check_api_changes",
     "check_commit_trailers",
     "check_ci_results",
     "check_toolchain",
@@ -318,8 +324,9 @@ skip-checking-raises = true
 
 # pytest-randomly shuffles the order of every run; a warning is a failure.
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q"
+# The examples in the docstrings and in the tutorials run as tests.
+testpaths = ["tests", "src", "docs/tutorials"]
+addopts = "-q --strict-markers --doctest-modules --doctest-glob=docs/tutorials/*.md"
 filterwarnings = ["error"]
 
 [tool.coverage.run]
@@ -390,6 +397,7 @@ test_roots = ["tests"]
 "src/scpn_fusion_fission_hybrid_core/physics/level0.py" = ["tests/test_physics_level0.py"]
 "src/scpn_fusion_fission_hybrid_core/plan_envelope.py" = ["tests/test_plan_envelope.py"]
 "tools/audit_workflows.py" = ["tests/test_audit_workflows.py"]
+"tools/check_api_changes.py" = ["tests/test_check_api_changes.py"]
 "tools/check_commit_trailers.py" = ["tests/test_check_commit_trailers.py"]
 "tools/check_ci_results.py" = ["tests/test_check_ci_results.py"]
 "tools/check_toolchain.py" = ["tests/test_check_toolchain.py"]
@@ -432,6 +440,8 @@ dev = [
     "deptry==0.25.1",
     "import-linter==2.18",
     "vulture==2.16",
+    "griffelib==2.5.0",
+    "typeguard==4.7.0",
 ]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.4", "poetry-core==2.5.0"]
 ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.14.0"]

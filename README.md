@@ -195,7 +195,9 @@ electrical efficiency 0.183, supported fission reactors 7.91
 ```
 
 `tests/test_readme_quick_start.py` runs this example and compares its output
-with the text above.
+with the text above. The tutorial
+[`docs/tutorials/fusion-fission-hybrid.md`](docs/tutorials/fusion-fission-hybrid.md)
+goes through the same design step by step.
 
 ## Architecture
 
@@ -220,8 +222,8 @@ Every gate currently active in this repository is listed in
 make scope       # actual maintained source and native gate enrolment
 make lint        # ruff, pydoclint, bandit, import contracts, declared dependencies
 make typecheck   # mypy --strict and basedpyright on every maintained module
-make test        # complete configured production and CLI branch coverage
-make validate    # domain manifest, descriptor, and inventory checks
+make test        # complete production and CLI branch coverage, then runtime type checks
+make validate    # domain manifest, descriptor, inventory and public API checks
 make links       # strict documentation site and its internal links
 make changelog   # change fragments render
 make preflight   # the full fail-closed gate sequence

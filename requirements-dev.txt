@@ -28,6 +28,8 @@ bandit==1.9.4
 deptry==0.25.1
 import-linter==2.18
 vulture==2.16
+griffelib==2.5.0
+typeguard==4.7.0
 
 # Headless documentation artwork is maintained and exercised by the same gates.
 numpy==2.5.5

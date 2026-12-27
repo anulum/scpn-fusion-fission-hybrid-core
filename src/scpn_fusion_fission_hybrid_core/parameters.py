@@ -134,6 +134,12 @@ class SubcriticalBlanket:
         float
             ``M = 1 / (1 - k_eff)`` — a bookkeeping instrument, not a
             performance or safety claim.
+
+        Examples
+        --------
+        >>> blanket = SubcriticalBlanket(0.9, "depleted_uranium")
+        >>> print(f"{blanket.multiplication():.1f}")
+        10.0
         """
         return 1.0 / (1.0 - self.k_effective)
 

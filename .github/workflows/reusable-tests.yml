@@ -42,6 +42,8 @@ jobs:
         run: make bootstrap
       - name: Tests with complete coverage
         run: .venv/qualified/bin/python -m pytest -q --cov --cov-branch --cov-fail-under=100
+      - name: Tests with every annotation of the package checked at run time
+        run: .venv/qualified/bin/python -m pytest -q --typeguard-packages=scpn_fusion_fission_hybrid_core --typeguard-collection-check-strategy=ALL_ITEMS
       - name: Consume the exact built wheel in independent base and CAD environments
         run: make installed-consumers
   versions:

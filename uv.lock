@@ -557,6 +557,15 @@ wheels = [
 ]
 
 [[package]]
+name = "griffelib"
+version = "2.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/bc/221710187cb9739b178bf3638bbe74928cde13bb95bd974d47eb162e6428/griffelib-2.5.0.tar.gz", hash = "sha256:9b920dc4da5bcd5bd14b34a8bc5e757ac43f2b03e580836aaf393210fcec6375", size = 257398, upload-time = "2026-12-21T20:25:33.752Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/32/3d23054a0c8d96fec75a3dfb5a9c3483ba227d9a3fc757b84afc2b6cc443/griffelib-2.5.0-py3-none-any.whl", hash = "sha256:585fde796d3766998962a7cf9b7f8c4764087b54d53d40a1100611456552c1c8", size = 174682, upload-time = "2026-12-21T20:25:30.286Z" },
+]
+
+[[package]]
 name = "grimp"
 version = "3.21"
 source = { registry = "https://pypi.org/simple" }
@@ -1668,6 +1677,7 @@ dev = [
     { name = "basedpyright" },
     { name = "coverage" },
     { name = "deptry" },
+    { name = "griffelib" },
     { name = "hypothesis" },
     { name = "import-linter" },
     { name = "matplotlib" },
@@ -1684,6 +1694,7 @@ dev = [
     { name = "reuse" },
     { name = "ruff" },
     { name = "towncrier" },
+    { name = "typeguard" },
     { name = "types-pyyaml" },
     { name = "vulture" },
 ]
@@ -1720,6 +1731,7 @@ dev = [
     { name = "basedpyright", specifier = "==1.40.3" },
     { name = "coverage", specifier = "==7.18.0" },
     { name = "deptry", specifier = "==0.25.1" },
+    { name = "griffelib", specifier = "==2.5.0" },
     { name = "hypothesis", specifier = "==6.179.0" },
     { name = "import-linter", specifier = "==2.18" },
     { name = "matplotlib", specifier = "==3.11.2" },
@@ -1736,6 +1748,7 @@ dev = [
     { name = "reuse", specifier = "==6.3.0" },
     { name = "ruff", specifier = "==0.17.8" },
     { name = "towncrier", specifier = "==26.9.0" },
+    { name = "typeguard", specifier = "==4.7.0" },
     { name = "types-pyyaml", specifier = "==6.0.12.20261223" },
     { name = "vulture", specifier = "==2.16" },
 ]
@@ -1930,6 +1943,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/35/5a/fd1403999499a7f8376abb63393b4e00fb2db42d19b180ff6e045ae920bf/trame_vuetify-3.3.0.tar.gz", hash = "sha256:cdef8316d7e7100a6a35aa6d76dd03263956041b534578ba9218f316ffc7d9f9", size = 6734562, upload-time = "2026-09-29T17:38:01.261Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/db/77/a2479f57944ea1df8dd52cabdf00b1988dfc4c5b609f27573530fbc1cfc1/trame_vuetify-3.3.0-py3-none-any.whl", hash = "sha256:3a68a8457a439c1f2d456bfa1004091116a4c9988503f594fd44e980222773f2", size = 6794266, upload-time = "2026-09-29T17:37:58.449Z" },
+]
+
+[[package]]
+name = "typeguard"
+version = "4.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ae/ca/e9b1db4efec88d2d1ee8f0f6ba6319cec0ae1194762b6909c9cd7abcfafa/typeguard-4.7.0.tar.gz", hash = "sha256:060e0465dd9e0429301f5f9fa6b39d53de271e9415de85461037b4631a7e6f2c", size = 88483, upload-time = "2026-12-06T16:49:27.502Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/1e/c766744774d5cdf7733f183b52941ca80e201e9f523900aceb00d832bdb1/typeguard-4.7.0-py3-none-any.whl", hash = "sha256:18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674", size = 38022, upload-time = "2026-12-06T16:49:26.062Z" },
 ]
 
 [[package]]

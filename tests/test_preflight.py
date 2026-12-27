@@ -128,10 +128,12 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
         "basedpyright",
         "pydoclint",
         "tests",
+        "runtime-types",
         "reactor-domain",
         "studio-descriptor",
         "capability-inventory",
         "reuse",
+        "api",
         "actionlint",
         "workflows",
         "docs",
@@ -160,7 +162,7 @@ def test_the_import_gate_reads_the_sources_of_the_checkout(tmp_path: Path) -> No
 
 
 def test_make_and_the_hooks_run_the_commands_of_the_plan() -> None:
-    """A gate cannot differ between the preflight, the Makefile and the hooks."""
+    """A gate cannot differ between the preflight, Make, the hooks and CI."""
     folder = f"{REPO}/.venv/qualified/bin/"
     plan = {
         shlex.join(command).replace(folder, "")
@@ -169,15 +171,24 @@ def test_make_and_the_hooks_run_the_commands_of_the_plan() -> None:
     }
     makefile = (REPO / "Makefile").read_text(encoding="utf-8")
     recipes: list[str] = []
-    for target in ("lint", "typecheck"):
+    for target in ("lint", "typecheck", "test"):
         recipe = makefile.split(f"\n{target}: scope\n")[1].split("\n\n")[0]
         for line in recipe.splitlines():
             plain = line.strip().replace('"$(BIN_DIR)"/', "")
             recipes.append(
                 plain.replace('"$(PYTHON)" -m ', "").replace('"$(PYTHON)"', "python")
             )
-    assert len(recipes) == 8
+    assert len(recipes) == 10
     assert set(recipes) <= plan
+    tests = REPO / ".github" / "workflows" / "reusable-tests.yml"
+    steps = yaml.safe_load(tests.read_text(encoding="utf-8"))["jobs"]["run"]["steps"]
+    hosted = {
+        step["run"].removeprefix(".venv/qualified/bin/python -m ")
+        for step in steps
+        if " -m pytest " in step.get("run", "")
+    }
+    assert len(hosted) == 2
+    assert hosted <= plan
     text = (REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8")
     entries = {
         hook["id"]: hook["entry"].replace(".venv/qualified/bin/", "")

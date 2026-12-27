@@ -30,6 +30,7 @@ extra_css:
 plugins: []
 nav:
   - Overview: index.md
+  - "Tutorial: a fusion–fission hybrid": tutorials/fusion-fission-hybrid.md
   - "Architecture": ARCHITECTURE.md
   - "CONTROL adapter specification": CONTROL_ADAPTER_SPECIFICATION.md
   - "Development environment": DEVELOPMENT.md

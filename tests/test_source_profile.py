@@ -24,7 +24,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 @pytest.fixture
 def candidate(tmp_path: Path) -> Path:
     """Copy actual maintained source into an isolated candidate Git tree."""
-    for name in ("src", "tools", "tests", "docs/assets"):
+    for name in ("src", "tools", "tests", "docs/assets", "docs/tutorials"):
         shutil.copytree(
             REPOSITORY / name,
             tmp_path / name,
@@ -139,8 +139,11 @@ def test_existing_package_keeps_its_own_source_and_test_layout(candidate: Path) 
         ),
         ("[tool.pytest.ini_options]", "[other.pytest.ini_options]"),
         ('filterwarnings = ["error"]', "filterwarnings = []"),
-        ('testpaths = ["tests"]', 'testpaths = ["src"]'),
-        ('addopts = "-q"', 'addopts = "-q --ignore=tests"'),
+        ('testpaths = ["tests", "src", "docs/tutorials"]', 'testpaths = ["src"]'),
+        ('testpaths = ["tests", "src", "docs/tutorials"]', 'testpaths = ["tests"]'),
+        ('addopts = "-q --strict-markers', 'addopts = "-q --ignore=tests'),
+        (" --doctest-modules", ""),
+        (" --doctest-glob=docs/tutorials/*.md", ""),
         ("[tool.coverage.run]", "[other.coverage.run]"),
         ('source = ["src", "tools", "docs/assets", "conftest"]', 'source = ["tools"]'),
         ("branch = true", "branch = false"),

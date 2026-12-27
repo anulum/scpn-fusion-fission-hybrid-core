@@ -169,6 +169,11 @@ def thermal_power_ratio(
     ------
     DeviceConfigurationError
         If any input leaves its documented interval.
+
+    Examples
+    --------
+    >>> print(f"{thermal_power_ratio(2.0, 0.8, 2.0):.2f}")
+    2.30
     """
     require_positive("engineering_q", engineering_q)
     require_fraction("neutron_fraction", neutron_fraction)
@@ -215,6 +220,11 @@ def hybrid_electrical_efficiency(
     ------
     DeviceConfigurationError
         If any input leaves its documented interval.
+
+    Examples
+    --------
+    >>> print(f"{hybrid_electrical_efficiency(0.4, 2.0, 0.8, 2.0):.3f}")
+    0.183
     """
     require_fraction("thermal_efficiency", thermal_efficiency)
     ratio = thermal_power_ratio(engineering_q, neutron_fraction, energy_multiplication)
@@ -263,6 +273,11 @@ def offline_capacity_ratio(
     ------
     DeviceConfigurationError
         If any input leaves its documented interval.
+
+    Examples
+    --------
+    >>> print(f"{offline_capacity_ratio(1.0, 0.5, 0.25):.2f}")
+    18.18
     """
     require_positive("breeding_rate", breeding_rate)
     require_conversion_ratio("conversion_ratio", conversion_ratio)
@@ -309,6 +324,11 @@ def supported_fission_reactors(
     ------
     DeviceConfigurationError
         If any input leaves its documented interval.
+
+    Examples
+    --------
+    >>> print(f"{supported_fission_reactors(18.0, 2.0, 0.8, 2.0):.2f}")
+    7.83
     """
     require_positive("offline_ratio", offline_ratio)
     return offline_ratio / thermal_power_ratio(

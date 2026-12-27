@@ -30,10 +30,12 @@ for the direct commands below; Make uses that environment explicitly.
 | Declared dependencies | `deptry src` | every import is declared and every declared dependency is used |
 | Typing | `mypy --strict` | zero errors; configured src/tools/tests/root/artwork scope |
 | Second type checker | `basedpyright --pythonpath .venv/qualified/bin/python` | zero errors on the same files |
-| Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included; random order, warnings as errors |
+| Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included; random order, warnings as errors; the examples of the docstrings and of `docs/tutorials/` run with them |
+| Runtime types | `pytest -q --typeguard-packages=scpn_fusion_fission_hybrid_core --typeguard-collection-check-strategy=ALL_ITEMS` | every annotation of the package holds in the tests |
 | Domain manifest | `python3 tools/validate_reactor_domain.py reactor-domain.json` | schema, registry version/digest, exact configuration set, capability inventory shape and ceiling rule, safety boundary |
 | Studio descriptor | `python3 tools/derive_studio_descriptor.py --check` | committed descriptor byte-identical to a fresh derivation |
 | Capability inventory | `python3 tools/generate_capability_inventory.py --check` | committed inventory byte-identical to a fresh generation |
+| Public API | `python3 tools/check_api_changes.py` | no removed name, moved, removed or newly required parameter or changed default against `origin/main` (in CI the commit before the change) unless a `changed` or `removed` fragment names it |
 | Licensing | `reuse lint` | REUSE 3.x compliance of the full tree |
 | Workflow lint | `actionlint` | all files under `.github/workflows/` |
 | Workflow modularity | `python3 tools/audit_workflows.py` | distributed workflow inventory: single ownership per job, coordinator/gate contract, action pinning, size ceilings |
@@ -129,8 +131,8 @@ test roots and each production module's dedicated tests. Existing flat test
 names and multiple dedicated observability tests are retained. Test ownership
 binds responsibility; execution, assertions and coverage are checked separately.
 
-The same configuration supplies MyPy's strict file cohort, pytest selection
-and complete production coverage. Statement, branch and CLI subprocess
+The same configuration supplies MyPy's strict file cohort, the pytest selection
+with the examples of the docstrings and tutorials, and complete production coverage. Statement, branch and CLI subprocess
 measurement has no main-guard exclusion. The existing stronger Ruff rule
 groups, reasoned exceptions and complexity ceilings are bound by a canonical
 configuration digest in `tools/source_profile.py`. Changing that profile

@@ -16,7 +16,12 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-RUFF_PROFILE_SHA256 = "a8cae832790204656e0ce7f89f96601630f85544e1628fac8caf8c0df325341e"
+RUFF_PROFILE_SHA256 = "1d93d99ec2fad91b31bc2ad8b7222404ffdd7db6fbb9be487530d01fe98ede51"
+# The examples in the docstrings of the package and in the tutorials are tests too.
+EXAMPLE_ROOTS = (PurePosixPath("src"), PurePosixPath("docs/tutorials"))
+PYTEST_OPTIONS = (
+    "-q --strict-markers --doctest-modules --doctest-glob=docs/tutorials/*.md"
+)
 GENERATED_PARTS = frozenset(
     {
         ".git",
@@ -160,11 +165,11 @@ def _quality(tool: dict[str, object], profile: SourceProfile) -> None:
         _table(tool.get("pytest"), "pytest").get("ini_options"), "pytest.ini_options"
     )
     paths = _paths(pytest.pop("testpaths", None), "pytest.testpaths")
-    if set(paths) != set(profile.test_roots) or pytest != {
-        "addopts": "-q",
+    if set(paths) != {*profile.test_roots, *EXAMPLE_ROOTS} or pytest != {
+        "addopts": PYTEST_OPTIONS,
         "filterwarnings": ["error"],
     }:
-        raise ValueError("pytest: complete test roots and strict warnings required")
+        raise ValueError("pytest: complete tests, examples and warnings required")
     coverage = _table(tool.get("coverage"), "coverage")
     run = _table(coverage.get("run"), "coverage.run")
     sources = _paths(run.pop("source", None), "coverage.source")
