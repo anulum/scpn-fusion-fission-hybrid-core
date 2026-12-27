@@ -96,3 +96,12 @@ def test_invalid_source_is_rejected() -> None:
         NeutronSource(source_rate_per_s=0.0)
     with pytest.raises(DeviceConfigurationError, match="source_rate_per_s"):
         NeutronSource(source_rate_per_s=math.inf)
+
+
+def test_a_truth_value_is_no_real_parameter() -> None:
+    """The finite guard refuses it in its own words and never converts it."""
+    for value in (True, False):
+        with pytest.raises(
+            DeviceConfigurationError, match=rf"^x: must be a number, got {value}$"
+        ):
+            require_finite("x", value)
