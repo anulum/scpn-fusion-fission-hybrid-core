@@ -10,10 +10,13 @@
 
 from __future__ import annotations
 
+import shlex
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from preflight import (
     build_gate_plan,
@@ -118,6 +121,9 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
         "source-scope",
         "ruff-check",
         "ruff-format",
+        "bandit",
+        "imports",
+        "dependencies",
         "mypy",
         "basedpyright",
         "pydoclint",
@@ -133,6 +139,54 @@ def test_gate_plan_covers_every_validation_surface(tmp_path: Path) -> None:
         "links",
         "changelog",
     ]
+
+
+def test_the_import_gate_reads_the_sources_of_the_checkout(tmp_path: Path) -> None:
+    """A forbidden import is refused though the installed copy has none."""
+    shutil.copytree(REPO / "src", tmp_path / "src")
+    shutil.copy2(REPO / "pyproject.toml", tmp_path)
+    command = dict(build_gate_plan(REPO))["imports"]
+    assert command is not None
+    assert run_command_gate("imports", command, tmp_path).passed
+    module = tmp_path / "src/scpn_fusion_fission_hybrid_core/configuration.py"
+    source = module.read_text(encoding="utf-8")
+    changed = source.replace(
+        "import hashlib\n", "import hashlib\nimport scpn_control\n"
+    )
+    module.write_text(changed, encoding="utf-8")
+    result = run_command_gate("imports", command, tmp_path)
+    assert not result.passed
+    assert "Device and CAD isolation BROKEN" in result.detail
+
+
+def test_make_and_the_hooks_run_the_commands_of_the_plan() -> None:
+    """A gate cannot differ between the preflight, the Makefile and the hooks."""
+    folder = f"{REPO}/.venv/qualified/bin/"
+    plan = {
+        shlex.join(command).replace(folder, "")
+        for _, command in build_gate_plan(REPO)
+        if command is not None
+    }
+    makefile = (REPO / "Makefile").read_text(encoding="utf-8")
+    recipes: list[str] = []
+    for target in ("lint", "typecheck"):
+        recipe = makefile.split(f"\n{target}: scope\n")[1].split("\n\n")[0]
+        for line in recipe.splitlines():
+            plain = line.strip().replace('"$(BIN_DIR)"/', "")
+            recipes.append(
+                plain.replace('"$(PYTHON)" -m ', "").replace('"$(PYTHON)"', "python")
+            )
+    assert len(recipes) == 8
+    assert set(recipes) <= plan
+    text = (REPO / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    entries = {
+        hook["id"]: hook["entry"].replace(".venv/qualified/bin/", "")
+        for source in yaml.safe_load(text)["repos"]
+        for hook in source["hooks"]
+        if source["repo"] == "local"
+    }
+    names = ("bandit", "import-contracts", "declared-dependencies", "mypy-strict")
+    assert {entries[name] for name in names} <= plan
 
 
 def test_gate_plan_adds_map_cross_check_when_map_present() -> None:

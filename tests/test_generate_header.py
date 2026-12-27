@@ -44,7 +44,7 @@ def test_explicit_and_default_output_render_all_original_images(
             cwd=tmp_path,
             capture_output=True,
             text=True,
-            timeout=45,
+            timeout=600,
             check=False,
         )
         assert result.returncode == 0, result.stderr

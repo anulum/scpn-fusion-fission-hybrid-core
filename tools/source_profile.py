@@ -16,7 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-RUFF_PROFILE_SHA256 = "f3fa1dcc7a2a9b3d88beb668f48bac6ecbc309885d19776c9d7952519cd9d722"
+RUFF_PROFILE_SHA256 = "a8cae832790204656e0ce7f89f96601630f85544e1628fac8caf8c0df325341e"
 GENERATED_PARTS = frozenset(
     {
         ".git",
@@ -129,6 +129,14 @@ def _quality(tool: dict[str, object], profile: SourceProfile) -> None:
     digest = hashlib.sha256(json.dumps(ruff, sort_keys=True).encode()).hexdigest()
     if digest != RUFF_PROFILE_SHA256:
         raise ValueError("ruff: changed qualified owning rule or exclusion profile")
+    if tool.get("bandit") != {"skips": ["B404", "B603"]}:
+        raise ValueError("bandit: exactly the two reviewed exceptions required")
+    report = _table(tool.get("vulture"), "vulture")
+    reported = _paths(report.pop("paths", None), "vulture.paths")
+    if set(reported) != set(profile.production_roots) or report != {
+        "min_confidence": 60
+    }:
+        raise ValueError("vulture: every production root required")
     mypy = _table(tool.get("mypy"), "mypy")
     files = _paths(mypy.pop("files", None), "mypy.files")
     expected = set(profile.production_roots + profile.test_roots)

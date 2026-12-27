@@ -154,8 +154,8 @@ max-statements = 54
 # (scope of FBT001)
 "tests/test_observability_transformations.py" = ["FBT001"]
 # preflight executes fixed argument vectors of repository gates without a
-# shell and without untrusted input (scope of S603/S607)
-"tools/preflight.py" = ["S603", "S607"]
+# shell and without untrusted input (scope of S603)
+"tools/preflight.py" = ["S603"]
 # Source inventory invokes fixed /usr/bin/git argument vectors without a shell.
 "tools/source_inventory.py" = ["S603"]
 # Integration tests execute fixed native-tool vectors in their own candidates.
@@ -203,6 +203,106 @@ include = ["src", "tools", "tests", "docs/assets", "conftest.py"]
 extraPaths = ["tools", "src"]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
+
+# Import contracts. A module may import from a lower layer only, a module of
+# the same layer never; a new module without a layer is a failure.
+[tool.importlinter]
+root_package = "scpn_fusion_fission_hybrid_core"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers of scpn_fusion_fission_hybrid_core"
+type = "layers"
+containers = ["scpn_fusion_fission_hybrid_core"]
+exhaustive = true
+layers = [
+    "plan_envelope",
+    "geometry | observability | physics",
+    "configuration",
+    "parameters",
+    "errors",
+]
+
+[[tool.importlinter.contracts]]
+name = "Layers of scpn_fusion_fission_hybrid_core.physics"
+type = "layers"
+containers = ["scpn_fusion_fission_hybrid_core.physics"]
+exhaustive = true
+layers = ["level0", "figures_of_merit"]
+
+[[tool.importlinter.contracts]]
+name = "Layers of scpn_fusion_fission_hybrid_core.geometry"
+type = "layers"
+containers = ["scpn_fusion_fission_hybrid_core.geometry"]
+exhaustive = true
+layers = ["cad", "model", "device"]
+
+[[tool.importlinter.contracts]]
+name = "Direct imports excluded from plan_envelope"
+type = "forbidden"
+source_modules = ["scpn_fusion_fission_hybrid_core.plan_envelope"]
+forbidden_modules = [
+    "scpn_fusion_fission_hybrid_core.geometry",
+    "scpn_fusion_fission_hybrid_core.physics",
+]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Direct imports excluded from observability"
+type = "forbidden"
+source_modules = ["scpn_fusion_fission_hybrid_core.observability"]
+forbidden_modules = ["scpn_fusion_fission_hybrid_core.parameters"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Device and CAD isolation"
+type = "forbidden"
+source_modules = ["scpn_fusion_fission_hybrid_core"]
+forbidden_modules = [
+    "OCP",
+    "cadquery",
+    "gmsh",
+    "scpn_beam_target_core",
+    "scpn_control",
+    "scpn_dense_plasma_focus_core",
+    "scpn_frc_core",
+    "scpn_fusion",
+    "scpn_icf_beam_core",
+    "scpn_icf_impact_core",
+    "scpn_icf_laser_core",
+    "scpn_iec_core",
+    "scpn_levitated_dipole_core",
+    "scpn_magnetic_cusp_core",
+    "scpn_mif_liner_core",
+    "scpn_mif_maglif_core",
+    "scpn_mif_plasma_jet_core",
+    "scpn_mirror_core",
+    "scpn_phase_orchestrator",
+    "scpn_rfp_core",
+    "scpn_spheromak_core",
+    "scpn_stellarator_core",
+    "scpn_studio",
+    "scpn_theta_pinch_core",
+    "scpn_tokamak_core",
+    "scpn_z_pinch_core",
+]
+allow_indirect_imports = true
+
+# Every import of the package is declared and every declared dependency used.
+[tool.deptry]
+known_first_party = ["scpn_fusion_fission_hybrid_core"]
+
+# Bandit runs beside the S rules of ruff. The two rules below report every use
+# of the subprocess module, also with a fixed argument vector and no shell,
+# which is the only form this repository uses; the rules on shells, partial
+# paths and untrusted input stay active.
+[tool.bandit]
+skips = ["B404", "B603"]
+
+# A report for a review: VALIDATION.md records the decision on every finding.
+[tool.vulture]
+paths = ["src", "tools", "docs/assets"]
+min_confidence = 60
 
 # Docstrings agree with their signatures. The types stay in the annotations
 # alone, and "Raises" also names exceptions that a called function raises.
@@ -328,6 +428,10 @@ dev = [
     "towncrier==26.9.0",
     "numpy==2.5.5",
     "matplotlib==3.11.2",
+    "bandit==1.9.4",
+    "deptry==0.25.1",
+    "import-linter==2.18",
+    "vulture==2.16",
 ]
 build = ["build==1.6.1", "setuptools==84.2.1", "wheel==0.48.0", "packaging==26.4", "poetry-core==2.5.0"]
 ci = ["pip-audit==2.10.1", "cyclonedx-bom==9.0.2", "uv==0.14.0"]

@@ -94,7 +94,7 @@ def _candidates(root: Path) -> set[str]:
             cwd=root,
             check=True,
             capture_output=True,
-            timeout=5,
+            timeout=300,
         )
         names.update(x.decode("utf-8") for x in result.stdout.split(b"\0") if x)
     return names

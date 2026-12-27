@@ -218,7 +218,7 @@ Every gate currently active in this repository is listed in
 
 ```bash
 make scope       # actual maintained source and native gate enrolment
-make lint        # ruff check, ruff format --check, pydoclint
+make lint        # ruff, pydoclint, bandit, import contracts, declared dependencies
 make typecheck   # mypy --strict and basedpyright on every maintained module
 make test        # complete configured production and CLI branch coverage
 make validate    # domain manifest, descriptor, and inventory checks

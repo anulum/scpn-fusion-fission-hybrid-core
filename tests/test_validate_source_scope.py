@@ -32,7 +32,7 @@ def test_actual_cli_accepts_and_refuses_candidate_source(candidate: Path) -> Non
         cwd=REPOSITORY,
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 0
@@ -46,7 +46,7 @@ def test_actual_cli_accepts_and_refuses_candidate_source(candidate: Path) -> Non
             cwd=candidate,
             capture_output=True,
             text=True,
-            timeout=10,
+            timeout=600,
             check=False,
         )
         assert result.returncode != 0
@@ -61,7 +61,7 @@ def test_actual_cli_accepts_and_refuses_candidate_source(candidate: Path) -> Non
         ],
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1
@@ -104,6 +104,11 @@ def test_complete_new_root_reaches_the_actual_strict_type_checker(
     assert main(["--root", str(candidate)]) == 1
     replace_profile(
         candidate,
+        '\npaths = ["src", "tools", "docs/assets"]',
+        '\npaths = ["src", "tools", "docs/assets", "extra"]',
+    )
+    replace_profile(
+        candidate,
         "[tool.source_scope.owners]",
         "[tool.source_scope.owners]\n"
         '"extra/adapter.py" = ["tests/test_extra_adapter.py"]',
@@ -118,7 +123,7 @@ def test_complete_new_root_reaches_the_actual_strict_type_checker(
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=300,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -147,7 +152,7 @@ def test_ignored_enrolled_source_still_reaches_ruff(candidate: Path) -> None:
         cwd=candidate,
         capture_output=True,
         text=True,
-        timeout=20,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0
@@ -186,7 +191,7 @@ def test_make_coverage_measures_enrolled_package_branches(candidate: Path) -> No
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode != 0

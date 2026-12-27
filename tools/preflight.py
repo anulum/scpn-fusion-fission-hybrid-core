@@ -8,7 +8,8 @@
 
 """Run every local gate of this repository and fail closed on any defect.
 
-The gate plan mirrors ``VALIDATION.md``: source admission, lint, formatting, typing,
+The gate plan mirrors ``VALIDATION.md``: source admission, lint, formatting,
+security rules, import contracts, declared dependencies, typing,
 tests with complete statement and branch coverage, the reactor-domain
 validator (with the portfolio map cross-check when the canonical map is
 present), descriptor and inventory drift checks, REUSE licensing lint,
@@ -209,6 +210,32 @@ def build_gate_plan(root: Path) -> list[tuple[str, list[str] | None]]:
         ("source-scope", [python, "tools/validate_source_scope.py"]),
         ("ruff-check", [str(bin_dir / "ruff"), "check", "."]),
         ("ruff-format", [str(bin_dir / "ruff"), "format", "--check", "."]),
+        (
+            "bandit",
+            [
+                str(bin_dir / "bandit"),
+                "-q",
+                "-c",
+                "pyproject.toml",
+                "-r",
+                "src",
+                "tools",
+                "docs/assets",
+            ],
+        ),
+        (
+            # The environment holds an installed copy of the package; the path makes
+            # the contracts read the sources.
+            "imports",
+            [
+                "env",
+                "PYTHONPATH=src",
+                str(bin_dir / "lint-imports"),
+                "--no-cache",
+                "--no-logo",
+            ],
+        ),
+        ("dependencies", [str(bin_dir / "deptry"), "src"]),
         ("mypy", [str(bin_dir / "mypy"), "--strict"]),
         (
             "basedpyright",

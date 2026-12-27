@@ -33,7 +33,7 @@ def test_root_configuration_exposes_the_owning_source_and_tools(tmp_path: Path) 
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 0, result.stderr

@@ -25,6 +25,9 @@ for the direct commands below; Make uses that environment explicitly.
 | Lint | `ruff check .` | all maintained Python, including `conftest.py` and `docs/assets/` |
 | Format | `ruff format --check .` | same scope |
 | Docstrings | `pydoclint src tools tests docs/assets conftest.py` | every documented parameter agrees with its signature |
+| Security rules | `bandit -q -c pyproject.toml -r src tools docs/assets` | every rule except the two that report each use of `subprocess` with a fixed argument vector |
+| Import contracts | `env PYTHONPATH=src lint-imports --no-cache --no-logo` | layers of the package, of its physics and of its geometry; no direct import of a CAD back-end or of a neighbouring repository |
+| Declared dependencies | `deptry src` | every import is declared and every declared dependency is used |
 | Typing | `mypy --strict` | zero errors; configured src/tools/tests/root/artwork scope |
 | Second type checker | `basedpyright --pythonpath .venv/qualified/bin/python` | zero errors on the same files |
 | Tests + coverage | `pytest -q --cov --cov-branch --cov-fail-under=100` | 100 % statement and branch coverage of every configured production root and root conftest; CLI subprocesses included; random order, warnings as errors |
@@ -55,6 +58,21 @@ immutable KERNELS origin and locked installed dependency versions. The base
 profile exercises actual optional-backend refusal; the CAD profile produces
 real B-rep and STEP evidence. Both exercise public analytic and geometry APIs.
 
+### Dead-code review
+
+`make dead-code` and the static-analysis workflow print the report of vulture
+over `src/`, `tools/` and `docs/assets/`. It is read by a person: a finding is
+wired, or kept with its reason, and nothing is removed automatically. The
+review of 2026-12-27 decided on these findings:
+
+| Finding | Decision |
+| --- | --- |
+| `DeviceConfiguration.consistency_report`, `DiagnosticPlan.consistency_report` | kept: public methods for the caller (ADR 0002), covered by the tests |
+| `DeviceModelCAD.faceted_meshes` | kept: public field with the meshes that the facet evidence is computed from |
+| `DeviceGeometry.vacuum_gap_cm` and the seven thicknesses of the zones behind it | kept: read by name through `ZONE_THICKNESS_FIELDS` and `GEOMETRY_FIELDS` |
+| `DeviceGeometry.outer_radius_cm` | kept: public property for the caller, compared with the printed radius of the source in the tests |
+| `FrameKind.MACHINE_CARTESIAN`, `SignalRole.AMPLITUDE`, `SignalRole.AUXILIARY` | kept: values a declared plan may carry, read from a record by value |
+
 ## Workflow gates
 
 CI definitions are versioned here. Local validation checks source policy;
@@ -83,7 +101,7 @@ duplicate direct executions. Scorecard retains its standalone assessment.
 | Workflow | Purpose |
 | --- | --- |
 | `ci.yml` | coordinator and stable required gate |
-| `reusable-static-policy.yml` | lint, format, typing, domain policy, workflow guard |
+| `reusable-static-policy.yml` | lint, format, security rules, import contracts, dependencies, typing, domain policy, workflow guard |
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
@@ -117,8 +135,9 @@ measurement has no main-guard exclusion. The existing stronger Ruff rule
 groups, reasoned exceptions and complexity ceilings are bound by a canonical
 configuration digest in `tools/source_profile.py`. Changing that profile
 requires reviewing and qualifying its owning implementation together; a
-tooling-only profile cannot replace it. Ruff ignores no maintained Python
-through Gitignore.
+tooling-only profile cannot replace it. The two exceptions of Bandit and the
+roots of the dead-code report are bound there too. Ruff ignores no maintained
+Python through Gitignore.
 
 Actual tracked candidates and untracked source are inventoried independently
 of repository/global Gitignore. Explicit untracked local environment, cache,

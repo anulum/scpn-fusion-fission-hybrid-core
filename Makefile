@@ -30,7 +30,7 @@ SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 .DEFAULT_GOAL := scope
 
-.PHONY: venv bootstrap toolchain locks scope lint typecheck test validate docs site links accessibility changelog build installed-consumers versions sbom preflight workflow-tools workflows
+.PHONY: venv bootstrap toolchain locks scope lint dead-code typecheck test validate docs site links accessibility changelog build installed-consumers versions sbom preflight workflow-tools workflows
 
 venv: bootstrap
 
@@ -66,6 +66,13 @@ lint: scope
 	"$(PYTHON)" -m ruff check .
 	"$(PYTHON)" -m ruff format --check .
 	"$(BIN_DIR)"/pydoclint src tools tests docs/assets conftest.py
+	"$(BIN_DIR)"/bandit -q -c pyproject.toml -r src tools docs/assets
+	env PYTHONPATH=src "$(BIN_DIR)"/lint-imports --no-cache --no-logo
+	"$(BIN_DIR)"/deptry src
+
+# A report for a review, not a gate; status 3 means that it lists findings.
+dead-code:
+	"$(BIN_DIR)"/vulture || test "$$?" -eq 3
 
 typecheck: scope
 	"$(PYTHON)" -m mypy --strict

@@ -36,8 +36,10 @@ jobs:
           python -m pip install --only-binary :all: --require-hashes -r requirements-bootstrap.lock
       - name: Build the locked owning development environment
         run: make bootstrap CAD=0
-      - name: Ruff lint and format
+      - name: Lint, docstrings, security rules, import contracts, dependencies
         run: make lint
+      - name: Dead-code report (reviewed in VALIDATION.md, never a removal)
+        run: make dead-code
       - name: Mypy strict
         run: make typecheck
       - name: Domain and derived inventory consistency

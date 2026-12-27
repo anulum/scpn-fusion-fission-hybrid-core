@@ -66,6 +66,7 @@ Linux. No CAD installation or geometric result establishes nuclear validation.
 make toolchain
 make scope
 make lint
+make dead-code
 make typecheck
 .venv/qualified/bin/python -m pytest -q tests/test_configuration.py
 make validate
