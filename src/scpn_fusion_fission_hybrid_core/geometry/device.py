@@ -220,14 +220,20 @@ def _number(record: dict[str, Any], field: str) -> float:
     Raises
     ------
     DeviceGeometryError
-        If the field is absent or is not a real number.
+        If the field is absent, not a real number or beyond the range of double
+        precision.
     """
     if field not in record:
         raise DeviceGeometryError(f"{field}: required")
     value = record[field]
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise DeviceGeometryError(f"{field}: must be a real number, got {value!r}")
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise DeviceGeometryError(
+            f"{field}: must be within the range of double precision"
+        ) from exc
 
 
 def geometry_from_record(record: dict[str, Any]) -> DeviceGeometry:

@@ -154,3 +154,14 @@ def test_an_integer_thickness_is_accepted_as_a_real_number() -> None:
         "salt_thickness_cm": 42,
     }
     assert geometry_from_record(record).salt_thickness_cm == 42.0
+
+
+@pytest.mark.parametrize("field", GEOMETRY_FIELDS)
+def test_a_geometry_with_a_number_that_no_double_holds_is_refused(field: str) -> None:
+    """A record may hold a whole number of any size; the refusal names the field."""
+    record: dict[str, Any] = {**reference_geometry().to_record(), field: 10**400}
+    with pytest.raises(
+        DeviceGeometryError,
+        match=f"^{field}: must be within the range of double precision$",
+    ):
+        geometry_from_record(record)
