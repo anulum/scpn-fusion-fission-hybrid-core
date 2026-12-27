@@ -99,12 +99,18 @@ expose only `workflow_call`; the five callable categories retain their manual
 dispatch, and CodeQL and the dependency-policy lane retain their weekly
 schedules. Push and pull-request work enters through the coordinator, avoiding
 duplicate direct executions. Scorecard retains its standalone assessment.
+`compatibility.yml` and `canary.yml` stand beside the gate as well: an
+interpreter before its release, or a dependency released since the lock, may
+fail without closing the required gate. Both run `make versions`, the first
+from the committed lock and the second from a resolution of that run alone.
 
 | Workflow | Purpose |
 | --- | --- |
 | `ci.yml` | coordinator and stable required gate |
 | `reusable-static-policy.yml` | lint, format, security rules, import contracts, dependencies, typing, domain policy, workflow guard |
 | `reusable-tests.yml` | tests with complete statement and branch coverage |
+| `compatibility.yml` | tests of the package on Linux ARM64 and on the coming CPython |
+| `canary.yml` | weekly tests of the package with the dependencies resolved to their lowest and newest versions |
 | `pre-commit.yml` | exact pre-commit parity |
 | `codeql.yml` | Python code scanning |
 | `security-audit.yml` | secrets, dependency, licence, and workflow policy |

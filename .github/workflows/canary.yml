@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Fusion Fission Hybrid Core — tests against the lowest and the newest dependencies
+
+name: Dependency canary
+
+on:
+  schedule:
+    - cron: "17 4 * * 3"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: canary-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolution:
+    name: Dependencies resolved to ${{ matrix.resolution }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - resolution: lowest-direct
+            python: "3.13.18"
+          - resolution: highest
+            python: "3.14.11"
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      UV_RESOLUTION: ${{ matrix.resolution }}
+    steps:
+      - name: Harden the runner (audit egress)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install exact bootstrap distributions
+        run: |
+          python -m pip install --only-binary :all: --require-hashes -r requirements-bootstrap.lock
+      # The commit keeps its lock; only this run sees the other versions.
+      # While every direct dependency is pinned exactly, both resolutions differ from
+      # the lock in the indirect dependencies alone.
+      - name: Resolve every dependency again
+        run: uv lock --upgrade
+      - name: Install the system library the mesher links against
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglu1-mesa
+      - name: Tests of the package and of the CAD model
+        env:
+          CAD: "1"
+          VERSION: ${{ matrix.python }}
+        run: make versions

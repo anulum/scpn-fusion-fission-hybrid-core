@@ -457,11 +457,19 @@ cache-keys = [
     { file = "src/**/*.py" },
     { file = "src/**/py.typed" },
 ]
-# This lock serves Linux on x86-64 with every supported CPython; the development
-# profile is the one version in .python-version. Other platforms need qualification.
-environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and python_version >= '3.13' and python_version < '3.16'"]
-# The CAD kernel offers no files for 3.15 yet; the lock leaves it out there.
-override-dependencies = ["cadquery==2.8.0; python_version < '3.15'"]
+# This lock serves Linux on x86-64 and on ARM64 with every supported CPython and the
+# coming one; the development profile is x86-64 with the one version in
+# .python-version. Other platforms need qualification.
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64' and python_version >= '3.13' and python_version < '3.17'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64' and python_version >= '3.13' and python_version < '3.17'",
+]
+# The CAD kernel offers no files for 3.15 yet, and the mesher none for ARM64; the
+# lock leaves each out there.
+override-dependencies = [
+    "cadquery==2.8.0; python_version < '3.15'",
+    "gmsh==4.15.2; platform_machine == 'x86_64'",
+]
 no-binary-package = ["reuse"]
 require-build-hashes = true
 build-constraint-dependencies = [
