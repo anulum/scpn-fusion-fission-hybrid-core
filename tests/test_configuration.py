@@ -76,8 +76,19 @@ def test_consistency_report_clean_and_finding() -> None:
     assert synthetic_configuration().consistency_report() == ()
     tight = synthetic_configuration(k_effective=0.995)
     findings = tight.consistency_report()
-    assert len(findings) == 1
-    assert "margin to criticality" in findings[0].message
+    assert [finding.field for finding in findings] == ["blanket.k_effective"]
+    assert findings[0].message == (
+        "k_effective 0.9950 is inside the documented margin to criticality (> 0.98)"
+    )
+
+
+@pytest.mark.parametrize(("k_effective", "count"), [(0.98, 0), (0.9801, 1)])
+def test_the_limit_of_the_margin_draws_no_finding(
+    k_effective: float, count: int
+) -> None:
+    """Exactly 0.98 keeps the documented margin, 0.9801 does not."""
+    configuration = synthetic_configuration(k_effective=k_effective)
+    assert len(configuration.consistency_report()) == count
 
 
 def test_canonical_round_trip_and_digest() -> None:

@@ -170,7 +170,10 @@ def test_channel_rejects_evidence_key_mismatch() -> None:
     bindings = dict(NONCYCLIC_BINDINGS)
     del bindings["coordinate_frame"]
     bindings["surprise"] = "x"
-    with pytest.raises(DiagnosticPlanError, match=r"missing=.*extra="):
+    with pytest.raises(
+        DiagnosticPlanError,
+        match=r"missing=\['coordinate_frame'\].*extra=\['surprise'\]",
+    ):
         noncyclic_channel(evidence_bindings=bindings)
 
 

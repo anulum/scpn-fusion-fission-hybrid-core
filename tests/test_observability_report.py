@@ -17,6 +17,11 @@ diagnostic, measurement, or facility.
 
 from __future__ import annotations
 
+import dataclasses
+from typing import Any
+
+import pytest
+
 from observability_fixtures import (
     CLOCK_RELATIONS,
     CLOCK_TOPOLOGY,
@@ -29,12 +34,14 @@ from observability_fixtures import (
     clock_shot,
     clock_simulation,
     noncyclic_channel,
+    plan_with,
     synthetic_plan,
 )
 from scpn_fusion_fission_hybrid_core.observability import (
     CATALOGUE_BINDING,
     ClockKind,
     ClockModel,
+    DiagnosticChannelPlan,
     DiagnosticPlan,
 )
 
@@ -59,6 +66,7 @@ def test_report_flags_fast_sampling_for_blanket_response() -> None:
     )
     findings = plan.consistency_report()
     assert len(findings) == 1
+    assert findings[0].field == "channels[ch_neutron_flux_set].sample_rate_hz"
     assert "Bethe" in findings[0].message
 
 
@@ -88,6 +96,7 @@ def test_report_flags_clock_coarser_than_sampling() -> None:
     )
     findings = plan.consistency_report()
     assert len(findings) == 1
+    assert findings[0].field == "channels[ch_neutron_flux_set].sample_rate_hz"
     assert "cannot distinguish" in findings[0].message
 
 
@@ -111,6 +120,7 @@ def test_report_flags_window_beyond_device_ceiling() -> None:
     )
     findings = plan.consistency_report()
     assert len(findings) == 1
+    assert findings[0].field == "channels[ch_neutron_flux_set].acquisition_duration_s"
     assert "acquisition window" in findings[0].message
 
 
@@ -134,4 +144,48 @@ def test_report_flags_array_size_outside_common_range() -> None:
     )
     findings = plan.consistency_report()
     assert len(findings) == 1
+    assert findings[0].field == "channels[ch_neutron_flux_set].element_count"
     assert "array size" in findings[0].message
+
+
+def report_with(channel: DiagnosticChannelPlan) -> list[str]:
+    """Return the fields the report names when one channel takes another's place."""
+    channels = tuple(
+        channel if entry.identifier == channel.identifier else entry
+        for entry in synthetic_plan().channels
+    )
+    findings = plan_with(channels=channels).consistency_report()
+    return [finding.field.rpartition(".")[2] for finding in findings]
+
+
+@pytest.mark.parametrize(
+    ("changes", "named"),
+    [
+        ({"sample_rate_hz": 1.0e5}, []),
+        ({"sample_rate_hz": 1.01e5}, ["sample_rate_hz"]),
+        ({"acquisition_duration_s": 1.0e4}, []),
+        ({"acquisition_duration_s": 1.01e4}, ["acquisition_duration_s"]),
+        ({"element_count": 1}, []),
+        ({"element_count": 2}, ["element_count"]),
+        ({"element_count": 3}, ["element_count"]),
+        ({"element_count": 4}, []),
+        ({"element_count": 256}, []),
+        ({"element_count": 257}, ["element_count"]),
+    ],
+)
+def test_the_limits_of_a_range_belong_to_it(
+    changes: dict[str, Any], named: list[str]
+) -> None:
+    """A value at a limit draws no finding, one a little beyond it does."""
+    assert report_with(noncyclic_channel(**changes)) == named
+
+
+@pytest.mark.parametrize(
+    ("sampling", "named"), [(1.0e9, []), (1.1e9, ["sample_rate_hz"])]
+)
+def test_a_clock_resolves_samples_down_to_its_own_resolution(
+    sampling: float, named: list[str]
+) -> None:
+    """The simulation clock has a resolution of one nanosecond."""
+    channel = dataclasses.replace(channel_oscillator(), sample_rate_hz=sampling)
+    assert report_with(channel) == named
