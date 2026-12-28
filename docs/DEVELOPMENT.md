@@ -118,7 +118,7 @@ pre-commit executable when setting up a new clone; do not bypass them.
 ## Documentation site
 
 `make links` builds the site in strict mode into `build/site` and checks every
-internal link and anchor; it needs lychee 0.24.2 on the search path.
+internal link and anchor; it needs lychee 0.25.0 on the search path.
 `make accessibility` checks every built page against WCAG 2.2 AA and needs
 Node.js 22 or newer and Chrome. The site is not deployed.
 
