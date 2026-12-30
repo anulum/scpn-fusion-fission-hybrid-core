@@ -440,7 +440,7 @@ dev = [
     { include-group = "test" },
     "reuse==6.3.0",
     "PyYAML==6.0.5",
-    "types-PyYAML==6.0.12.20261226",
+    "types-PyYAML==6.0.12.20261230",
     "types-atheris==3.1.0.20261119",
     "basedpyright==1.40.3",
     "pydoclint==0.12.1",
@@ -454,7 +454,7 @@ dev = [
     "import-linter==2.18",
     "vulture==2.16",
     "griffelib==2.5.0",
-    "typeguard==4.7.0",
+    "typeguard==4.8.0",
 ]
 # The fuzzer has files for CPython up to 3.14 on Linux x86-64 only; the development
 # profile is such a system.
