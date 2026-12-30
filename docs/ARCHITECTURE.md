@@ -134,6 +134,7 @@ SCPN-CONTROL ──admitted ControlAction──► independent machine protectio
 | `docs/THREAT_MODEL.md` | assets, trust boundaries, misuse paths |
 | `docs/adr/0001-repository-boundary.md` | boundary decision record |
 | `tools/` | validators, derivation tools, preflight orchestrator |
+| `tools/data/spo-registry-release.json` | canonical record of the registry release that this repository uses |
 | `fuzz/` | fuzzer of the public parsers and one valid document for each |
 | `tests/` | dedicated package, tooling, fuzzer, root test-support and artwork tests; measured acceptance belongs to each run |
 | `.github/workflows/` | read-only CI definitions (no publication) |
@@ -157,7 +158,10 @@ for focused local checks and exhaustive hosted qualification.
   `786d9542ce76c56dd7748fa948b17efed6c073525e527ce90e6d5e29a2d00090`.
   `spo_registry.source_path` is the path of the registry in its repository,
   <https://github.com/anulum/scpn-phase-orchestrator>; the digest is the one
-  of the canonical registry record, not of the file.
+  of the canonical registry record, not of the file. The record is
+  `tools/data/spo-registry-release.json`. The validator keeps the project, its
+  configurations and the release as reviewed constants and refuses every other
+  selection, with and without the portfolio map (`VALIDATION.md`).
 - The package and manifest retain their exact shared-kernel commit and
   inventory pin. A new library version requires its own consumer evidence;
   this architecture description changes neither dependency nor registry.

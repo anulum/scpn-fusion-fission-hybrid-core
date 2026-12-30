@@ -82,6 +82,7 @@ REQUIRED_PATHS = (
     "src/scpn_fusion_fission_hybrid_core/parameters.py",
     "studio/portfolio-descriptor.json",
     "studio/portfolio-descriptor.schema.json",
+    "tools/data/spo-registry-release.json",
     "tools/preflight.py",
 )
 
