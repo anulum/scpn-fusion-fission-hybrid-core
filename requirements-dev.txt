@@ -28,7 +28,7 @@ towncrier==26.9.0
 bandit==1.9.4
 deptry==0.25.1
 import-linter==2.18
-vulture==2.16
+vulture==2.17
 griffelib==2.5.0
 typeguard==4.8.0
 
