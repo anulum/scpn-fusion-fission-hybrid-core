@@ -33,5 +33,5 @@ griffelib==2.5.0
 typeguard==4.8.0
 
 # Headless documentation artwork is maintained and exercised by the same gates.
-numpy==2.5.5
+numpy==2.6.0
 matplotlib==3.11.2
